@@ -1,17 +1,19 @@
-# config.toml
-app_name = "robot-host"
-debug = true
-log_level = "info"
+[build-system]
+requires = ["setuptools>=61.0.0", "wheel"]
+build-backend = "setuptools.build_meta"
 
-[serial]
-port = "COM7"
-baud = 115200
-
-[robot]
-name = "spherical_robot"
-wheel_radius_m = 0.045
-max_speed_mps = 1.2
-
-[sensors]
-flow_camera = true
-camera = true
+[project]
+name = "SphericalWheel"
+version = "0.1.0"
+readme = "README.md"
+authors = [
+    { name = "Austin L", email = "alika@purdue.edu" }
+]
+license = { file = "MIT-License" }
+requires-python = ">=3.10"
+dependencies = [
+    "toml",
+    "hidapi",
+    "pyserial",
+    "imgui-bundle"
+]

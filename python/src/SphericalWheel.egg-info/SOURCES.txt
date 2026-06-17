@@ -1,0 +1,15 @@
+pyproject.toml
+setup.py
+src/mypkg/_hidwrap.c
+src/SphericalWheel.egg-info/PKG-INFO
+src/SphericalWheel.egg-info/SOURCES.txt
+src/SphericalWheel.egg-info/dependency_links.txt
+src/SphericalWheel.egg-info/requires.txt
+src/SphericalWheel.egg-info/top_level.txt
+src/mypkg/__init__.py
+src/mypkg/_hidwrap.c
+src/mypkg/controller.py
+src/mypkg/main.py
+src/mypkg/serial_bluetooth.py
+vendor/hidapi/windows/hid.c
+vendor/hidapi/windows/hid.c

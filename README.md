@@ -13,9 +13,16 @@ config.h will store all the important constants and config for the controller.
 
 # Python
 Make sure the correct Python libraries are installed first.
+Do this by running:
+- python -m pip install --upgrade pip setuptools wheel
+- pip install .
+Run this in the python terminal in the Spherical-Wheel\python subfolder.
 
-- pip install pyserial
-- pip install imgui-bundle
-- pip install hidapi
+- toml
+- hidapi
+- pyserial
+- imgui-bundle
+
+
 
 Additional controller information: https://web.archive.org/web/20210301230721/https://www.psdevwiki.com/ps4/DS4-USB

@@ -4,10 +4,13 @@
 #include "WheelKinematics.h"
 #include "config.h"
 #include "BluetoothToPC.h"
+#include "M5StickControls.h"
 
 // Global objects
 WheelKinematics wheelKinematics(WHEEL_RADIUS, MAX_RPM);
 BluetoothToPC bluetooth;
+M5StickControls m5Controls;
+
 
 // Dynamixel motor setup
 DynamixelRS485 dxlBus(DXL_SERIAL, DYNAMIXEL_RX_PIN, DYNAMIXEL_TX_PIN, DYNAMIXEL_BAUD_RATE, DYNAMIXEL_PROTOCOL_VERSION);
@@ -17,11 +20,22 @@ DynamixelMotor motor3(dxlBus, 3, MAX_RPM);
 
 void setup() {
   // Put your setup code here, to run once.
+  m5Controls.init();
+
+  m5Controls.clearScreen();
+  m5Controls.printScreen("Initializing...");
+  delay(1000);
+  
+  bluetooth.begin(BLUETOOTH_DEVICE_NAME);
   dxlBus.begin();
   motor1.beginVelocityMode();
   motor2.beginVelocityMode();
   motor3.beginVelocityMode();
-  bluetooth.begin(BLUETOOTH_DEVICE_NAME);
+
+  delay(1000);
+
+  m5Controls.clearScreen();
+  m5Controls.printScreen("Setup Complete");
 }
 
 void loop() {
@@ -30,6 +44,12 @@ void loop() {
   // Receive velocity and angle data from Bluetooth
   float targetVelocity = 0.0f; 
   float targetAngle = 0.0f;
+
+  if(m5Controls.loopCounter()){
+    m5Controls.clearScreen();
+    m5Controls.printScreen("Target Velocity: " + String(targetVelocity) + "\nTarget Angle: " + String(targetAngle));
+  }
+
   bluetooth.receiveVelocityData(targetVelocity, targetAngle);
 
   // Set the robot's velocity and angle, and update wheel speeds accordingly

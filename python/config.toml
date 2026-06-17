@@ -1,0 +1,24 @@
+app_name = "robot-host"
+debug = true
+log_level = "info"
+
+[serial]
+port = "COM7"
+baud = 115200
+
+[robot]
+name = "spherical_robot"
+wheel_radius_m = 0.045
+max_speed_mps = 1.2
+
+[sensors]
+flow_camera = true
+camera = true
+
+[controller]
+vendor_id = 0x054c
+product_id = 0x09cc
+
+[bluetooth]
+port = "COM7"
+baudrate = 115200 
