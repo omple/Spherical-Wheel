@@ -27,7 +27,7 @@ def main():
         print(f"Left Stick Position: x={xPos:.2f}, y={yPos:.2f}")
         if xPos is not None and yPos is not None:
             velocity = (xPos**2 + yPos**2)**0.5
-            angle = (180 / 3.14159) * atan2(yPos, xPos)
+            angle = atan2(yPos, xPos)
             wifi_esp32.send_data(velocity, angle)
 
 main()

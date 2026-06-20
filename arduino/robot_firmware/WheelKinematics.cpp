@@ -44,9 +44,9 @@ void WheelKinematics::setRobotVelocity(float linearVelocity, float velocityAngle
       }
     }
 
-    this->wheelOneSpeed = fabs(bindWheelSpeedsToVelocity(M1 * MAX_RPM * 0.7, MAX_RPM));
-    this->wheelTwoSpeed = fabs(bindWheelSpeedsToVelocity(M2 * MAX_RPM * 0.7, MAX_RPM));
-    this->wheelThreeSpeed = fabs(bindWheelSpeedsToVelocity(M3 * MAX_RPM * 0.7, MAX_RPM));
+    this->wheelOneSpeed = fabs(bindWheelSpeedsToVelocity(M1 * MAX_RPM * 0.8, MAX_RPM));
+    this->wheelTwoSpeed = fabs(bindWheelSpeedsToVelocity(M2 * MAX_RPM * 0.8, MAX_RPM));
+    this->wheelThreeSpeed = fabs(bindWheelSpeedsToVelocity(M3 * MAX_RPM * 0.8, MAX_RPM));
 }
 
 /// @brief Gets the robot's linear velocity and angle.
