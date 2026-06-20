@@ -1,8 +1,7 @@
 class WheelKinematics {
     public:
         WheelKinematics(float wheelRadius, float MAX_RPM);
-        void setWheelSpeeds(float wheelOneSpeed, float wheelTwoSpeed, float wheelThreeSpeed);
-        void getWheelSpeeds(float& wheelOneSpeed, float& wheelTwoSpeed, float& wheelThreeSpeed) const;
+        void getWheelSpeeds(float& wheelOne, float& wheelTwo, float& wheelThree) const;
         void setRobotVelocity(float linearVelocity, float velocityAngle);
         void getRobotVelocity(float& linearVelocity, float& velocityAngle) const;
         float bindWheelSpeedsToVelocity(float velocity, float maxVelocity);

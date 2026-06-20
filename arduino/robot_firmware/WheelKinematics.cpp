@@ -1,4 +1,5 @@
 #include "WheelKinematics.h"
+#include <Arduino.h>
 #include <cmath>
 
 #define PI 3.14159265358979323846
@@ -10,31 +11,14 @@ WheelKinematics::WheelKinematics(float wheelRadius, float MAX_RPM)
     : wheelRadius(wheelRadius), MAX_RPM(MAX_RPM), linearVelocity(0.0f), velocityAngle(0.0f), wheelOneSpeed(0.0f), wheelTwoSpeed(0.0f), wheelThreeSpeed(0.0f) {
 }
 
-/// @brief Sets the speeds of the three wheels and calculates the robot's linear velocity and angle based on these speeds.
-/// @param wheelOneSpeed velocity in RPM for wheel one
-/// @param wheelTwoSpeed velocity in RPM for wheel two
-/// @param wheelThreeSpeed velocity in RPM for wheel three
-void WheelKinematics::setWheelSpeeds(float wheelOneSpeed, float wheelTwoSpeed, float wheelThreeSpeed) {
-    this->wheelOneSpeed = wheelOneSpeed;
-    this->wheelTwoSpeed = wheelTwoSpeed;
-    this->wheelThreeSpeed = wheelThreeSpeed;
-
-    float vx = (wheelOneSpeed * cos(PI/2) - wheelTwoSpeed * cos(-3*PI/4) - wheelThreeSpeed * cos(-PI/4));
-    float vy = (wheelThreeSpeed * sin(-PI/4) - wheelTwoSpeed * sin(-3*PI/4));
-    
-    this->linearVelocity = sqrt(vx * vx + vy * vy);
-    this->velocityAngle = atan2(vy, vx);
-}
-
-
 /// @brief Gets the speeds of the three wheels.
-/// @param wheelOneSpeed velocity in RPM for wheel one
-/// @param wheelTwoSpeed velocity in RPM for wheel two
-/// @param wheelThreeSpeed velocity in RPM for wheel three
-void WheelKinematics::getWheelSpeeds(float& wheelOneSpeed, float& wheelTwoSpeed, float& wheelThreeSpeed) const {
-    wheelOneSpeed = this->wheelOneSpeed;
-    wheelTwoSpeed = this->wheelTwoSpeed;
-    wheelThreeSpeed = this->wheelThreeSpeed;
+/// @param wheelOne velocity in RPM for wheel one
+/// @param wheelTwo velocity in RPM for wheel two
+/// @param wheelThree velocity in RPM for wheel three
+void WheelKinematics::getWheelSpeeds(float& wheelOne, float& wheelTwo, float& wheelThree) const {
+    wheelOne = this->wheelOneSpeed;
+    wheelTwo = this->wheelTwoSpeed;
+    wheelThree = this->wheelThreeSpeed;
 }
 
 /// @brief Sets the robot's linear velocity and angle, and calculates the corresponding wheel speeds based on the desired velocity and angle.
@@ -47,7 +31,7 @@ void WheelKinematics::setRobotVelocity(float linearVelocity, float velocityAngle
     float angle = velocityAngle / PI * 180;
 
     float M1 = 0, M2 = 0,M3 = 0;
-    if(abs(linearVelocity) > 50){
+    if(abs(linearVelocity) > 0.1){
       if((angle < 180 && angle > 90) || (angle > -180 && angle < -135)){
         M1 = linearVelocity * sin(velocityAngle) - linearVelocity * cos(velocityAngle) * tan(-7*PI/4);
         M3 = linearVelocity * cos(velocityAngle) / cos(-7*PI/4);
@@ -60,9 +44,26 @@ void WheelKinematics::setRobotVelocity(float linearVelocity, float velocityAngle
       }
     }
 
-    this->wheelOneSpeed = abs(bindWheelSpeedsToVelocity(M1, MAX_RPM));
-    this->wheelTwoSpeed = abs(bindWheelSpeedsToVelocity(M2, MAX_RPM));
-    this->wheelThreeSpeed = abs(bindWheelSpeedsToVelocity(M3, MAX_RPM));
+    this->wheelOneSpeed = fabs(bindWheelSpeedsToVelocity(M1 * MAX_RPM * 0.7, MAX_RPM));
+    this->wheelTwoSpeed = fabs(bindWheelSpeedsToVelocity(M2 * MAX_RPM * 0.7, MAX_RPM));
+    this->wheelThreeSpeed = fabs(bindWheelSpeedsToVelocity(M3 * MAX_RPM * 0.7, MAX_RPM));
+
+    Serial.print("linearVelocity: ");
+    Serial.println(linearVelocity);
+
+    Serial.print("M1: ");
+    Serial.println(M1);
+    Serial.print("M2: ");
+    Serial.println(M2);
+    Serial.print("M3: ");
+    Serial.println(M3);
+
+    Serial.print("wheelOneSpeed: ");
+    Serial.println(this->wheelOneSpeed);
+    Serial.print("wheelTwoSpeed: ");
+    Serial.println(this->wheelTwoSpeed);
+    Serial.print("wheelThreeSpeed: ");
+    Serial.println(this->wheelThreeSpeed);
 }
 
 /// @brief Gets the robot's linear velocity and angle.

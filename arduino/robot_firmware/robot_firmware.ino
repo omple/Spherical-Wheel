@@ -18,7 +18,6 @@ SoftwareSerial opticalFlowSerial(FLOW_SENSOR_RX, FLOW_SENSOR_TX);
 
 
 
-
 // Dynamixel motor setup
 DynamixelRS485 dxlBus(DXL_SERIAL, DYNAMIXEL_RX_PIN, DYNAMIXEL_TX_PIN, DYNAMIXEL_BAUD_RATE, DYNAMIXEL_PROTOCOL_VERSION);
 DynamixelMotor motor1(dxlBus, 1, MAX_RPM);
@@ -47,6 +46,7 @@ void setup() {
   m5Controls.printScreen("Setup Complete");
 
   wifiToPC.begin();
+  Serial.begin(9600);
 }
 
 void loop() {
@@ -57,11 +57,7 @@ void loop() {
   float targetVelocity = 0.0f; 
   float targetAngle = 0.0f;
 
-  if(m5Controls.loopCounter()){
-    m5Controls.clearScreen();
-    m5Controls.printScreen("Target Velocity: " + String(targetVelocity) + "\nTarget Angle: " + String(targetAngle));
-    //m5Controls.printScreen("Optical Flow - dx: " + String(opticalFlow.dx()) + " dy: " + String(opticalFlow.dy()) + " squal: " + String(opticalFlow.squal()));
-  }
+  
 
   // Check for incoming UDP data
   wifiToPC.receiveData(targetVelocity, targetAngle);
@@ -73,4 +69,13 @@ void loop() {
   motor1.setVelocityRPM(wheelOneSpeed);
   motor2.setVelocityRPM(wheelTwoSpeed);
   motor3.setVelocityRPM(wheelThreeSpeed);
+
+  if(m5Controls.loopCounter()){
+    m5Controls.clearScreen();
+    m5Controls.printScreen("W1: " + String(wheelOneSpeed) + "W2: " + String(wheelTwoSpeed) + "W3: " + String(wheelThreeSpeed));
+    float kinVelocity, kinAngle;
+    wheelKinematics.getRobotVelocity(kinVelocity, kinAngle);
+    m5Controls.printScreen("Target Velocity: " + String(kinVelocity) + "\nTarget Angle: " + String(kinAngle));
+    //m5Controls.printScreen("Optical Flow - dx: " + String(opticalFlow.dx()) + " dy: " + String(opticalFlow.dy()) + " squal: " + String(opticalFlow.squal()));
+  }
 }
