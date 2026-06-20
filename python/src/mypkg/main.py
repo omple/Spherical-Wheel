@@ -2,10 +2,9 @@ from math import atan2
 
 import toml
 from controller import Controller
-from serial_bluetooth import SerialBluetooth
 from wifi_esp32 import WifiUDP
 
-with open('config.toml', 'r') as f:
+with open('python\\src\\config.toml', 'r') as f:
     config = toml.load(f)
 
 controller = Controller(vendor_id=config['controller']['vendor_id'], product_id=config['controller']['product_id'])

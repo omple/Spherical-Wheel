@@ -7,7 +7,7 @@
 
 // Flow sensor configuration
 #define FLOW_SENSOR_RX 32 // GPIO pin for RX
-#define FLOW_SENSOR_TX 33 // GPIO pin for TX
+#define FLOW_SENSOR_TX 0 // GPIO pin for TX
 #define FLOW_BAUD_RATE 115200 // Baud rate for optical flow sensor
 
 // Serial communication parameters
@@ -26,4 +26,4 @@
 // Wifi configuration
 #define WIFI_SSID "ESP32-Spherical-Wheel"
 #define WIFI_PASSWORD "123456789"
-#define WIFI_UDP_PORT 4210
+#define WIFI_UDP_PORT 49999

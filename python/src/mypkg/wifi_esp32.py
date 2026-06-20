@@ -11,7 +11,8 @@ class WifiUDP:
     def connect(self):
         # For simplicity, we assume the ESP32 is already connected to WiFi
         self.sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-        self.sock.bind(('', self.port))
+        self.sock.bind(("0.0.0.0", self.port))
+        return True
 
     def receive_data(self, xPos, yPos):
         if self.sock:

@@ -26,4 +26,4 @@ baudrate = 115200
 [wifi]
 ssid = "ESP32-Spherical-Wheel"
 password = "123456789"
-udp_port = 4210
+udp_port = 49999

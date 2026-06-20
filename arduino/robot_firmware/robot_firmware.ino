@@ -2,7 +2,7 @@
 #include "src/local_lib/DynamixelMotor.h"
 #include "src/local_lib/DynamixelRS485.h"
 #include "src/local_lib/WiFiToPC.h"
-#include "HolyBroOpticalFlow.h"
+//#include "HolyBroOpticalFlow.h"
 #include "WheelKinematics.h"
 #include "config.h"
 #include "M5StickControls.h"
@@ -14,7 +14,7 @@ WheelKinematics wheelKinematics(WHEEL_RADIUS, MAX_RPM);
 WiFiToPC wifiToPC(WIFI_SSID, WIFI_PASSWORD, WIFI_UDP_PORT);
 M5StickControls m5Controls;
 SoftwareSerial opticalFlowSerial(FLOW_SENSOR_RX, FLOW_SENSOR_TX);
-HolyBroOpticalFlow opticalFlow(opticalFlowSerial);
+//HolyBroOpticalFlow opticalFlow(opticalFlowSerial);
 
 
 
@@ -29,7 +29,7 @@ void setup() {
   // Put your setup code here, to run once.
   m5Controls.init();
 
-  opticalFlow.begin(FLOW_BAUD_RATE);
+  //opticalFlow.begin(FLOW_BAUD_RATE);
 
   m5Controls.clearScreen();
   m5Controls.printScreen("Initializing...");
@@ -51,7 +51,7 @@ void setup() {
 
 void loop() {
   // Put your main code here, to run repeatedly:
-  opticalFlow.update();
+  //opticalFlow.update();
 
   // Receive velocity and angle data from Bluetooth
   float targetVelocity = 0.0f; 
@@ -60,7 +60,7 @@ void loop() {
   if(m5Controls.loopCounter()){
     m5Controls.clearScreen();
     m5Controls.printScreen("Target Velocity: " + String(targetVelocity) + "\nTarget Angle: " + String(targetAngle));
-    m5Controls.printScreen("Optical Flow - dx: " + String(opticalFlow.dx()) + " dy: " + String(opticalFlow.dy()) + " squal: " + String(opticalFlow.squal()));
+    //m5Controls.printScreen("Optical Flow - dx: " + String(opticalFlow.dx()) + " dy: " + String(opticalFlow.dy()) + " squal: " + String(opticalFlow.squal()));
   }
 
   // Check for incoming UDP data

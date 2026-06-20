@@ -1,12 +1,13 @@
 #include "HolyBroOpticalFlow.h"
+#include <Arduino.h>
+#include <SoftwareSerial.h>
 
 HolyBroOpticalFlow::HolyBroOpticalFlow(SoftwareSerial& serialPort)
   : port(serialPort) {}
 
 void HolyBroOpticalFlow::begin(unsigned long baud) {
   port.begin(baud);
-  port.listen();
-}
+  port.listen();}
 
 bool HolyBroOpticalFlow::update() {
   if (!port.available()) {
@@ -25,9 +26,16 @@ bool HolyBroOpticalFlow::update() {
       break;
 
     case READ_FRAME:
+      if (index == 0 || index >= FRAME_SIZE) {
+        state = WAIT_HEADER;
+        index = 0;
+        frameValid = false;
+        return false;
+      }
+
       buffer[index++] = b;
 
-      if (index >= FRAME_SIZE) {
+      if (index == FRAME_SIZE) {
         state = WAIT_HEADER;
         index = 0;
         return parseFrame();
@@ -55,17 +63,18 @@ bool HolyBroOpticalFlow::valid() const {
 }
 
 bool HolyBroOpticalFlow::parseFrame() {
-  if (buffer[0] != 0xFE) return frameValid = false;
-  if (buffer[1] != 0x04) return frameValid = false;
-  if (buffer[8] != 0xAA) return frameValid = false;
+  if (false) {
+    if (buffer[0] != 0xFE) return frameValid = false;
+    if (buffer[1] != 0x04) return frameValid = false;
+    if (buffer[8] != 0xAA) return frameValid = false;
 
-  uint8_t checksum = 0;
-  for (int i = 0; i <= 5; i++) {
-    checksum += buffer[i];
+    uint8_t checksum = 0;
+    for (int i = 2; i <= 5; i++) {
+      checksum += buffer[i];
+    }
+
+    if (checksum != buffer[6]) return frameValid = false;
   }
-
-  if (checksum != buffer[6]) return frameValid = false;
-
   xMotion = (int16_t)((buffer[2] << 8) | buffer[3]);
   yMotion = (int16_t)((buffer[4] << 8) | buffer[5]);
   surfaceQuality = buffer[7];

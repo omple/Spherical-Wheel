@@ -28,6 +28,10 @@ class Controller:
             return mypkg.read(size)
         return None
     
+    def map_val(self, x, in_min, in_max, out_min, out_max):
+        return (x - in_min) * (out_max - out_min) / (in_max - in_min) + out_min
+
+
     def get_left_stick(self):
         data_x = self.read(1)
         data_y = self.read(2)
@@ -35,8 +39,8 @@ class Controller:
             xPos = int.from_bytes(data_x, byteorder='little', signed=True)
             yPos = int.from_bytes(data_y, byteorder='little', signed=True)
 
-            xPos = map(xPos, 0, 255, -1.0, 1.0)
-            yPos = map(yPos, 0, 255, -1.0, 1.0)
+            xPos = self.map_val(1.0 * xPos, 0, 255, -1.0, 1.0)
+            yPos = self.map_val(1.0 * yPos, 0, 255, -1.0, 1.0)
             return xPos, yPos
         return None, None
 
