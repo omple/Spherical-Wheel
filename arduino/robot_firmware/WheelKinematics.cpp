@@ -47,23 +47,6 @@ void WheelKinematics::setRobotVelocity(float linearVelocity, float velocityAngle
     this->wheelOneSpeed = fabs(bindWheelSpeedsToVelocity(M1 * MAX_RPM * 0.7, MAX_RPM));
     this->wheelTwoSpeed = fabs(bindWheelSpeedsToVelocity(M2 * MAX_RPM * 0.7, MAX_RPM));
     this->wheelThreeSpeed = fabs(bindWheelSpeedsToVelocity(M3 * MAX_RPM * 0.7, MAX_RPM));
-
-    Serial.print("linearVelocity: ");
-    Serial.println(linearVelocity);
-
-    Serial.print("M1: ");
-    Serial.println(M1);
-    Serial.print("M2: ");
-    Serial.println(M2);
-    Serial.print("M3: ");
-    Serial.println(M3);
-
-    Serial.print("wheelOneSpeed: ");
-    Serial.println(this->wheelOneSpeed);
-    Serial.print("wheelTwoSpeed: ");
-    Serial.println(this->wheelTwoSpeed);
-    Serial.print("wheelThreeSpeed: ");
-    Serial.println(this->wheelThreeSpeed);
 }
 
 /// @brief Gets the robot's linear velocity and angle.

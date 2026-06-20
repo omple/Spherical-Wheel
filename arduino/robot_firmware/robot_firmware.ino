@@ -37,8 +37,11 @@ void setup() {
   //bluetooth.begin(BLUETOOTH_DEVICE_NAME);
   dxlBus.begin();
   motor1.beginVelocityMode();
+  motor1.setTorque(true);
   motor2.beginVelocityMode();
+  motor2.setTorque(true);
   motor3.beginVelocityMode();
+  motor3.setTorque(true);
 
   delay(1000);
 
