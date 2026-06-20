@@ -1,0 +1,47 @@
+#include <Arduino.h>
+#include <WiFi.h>
+#include <WiFiUdp.h>
+#include "WiFiToPC.h"
+
+/// @brief Constructor for WiFiToPC class
+/// @param ssid 
+/// @param password 
+/// @param port 
+WiFiToPC::WiFiToPC(String ssid, String password, unsigned int port) : ssid(ssid), password(password), localPort(port) {
+}
+
+void WiFiToPC::begin() {
+    WiFi.mode(WIFI_AP);
+    WiFi.softAP(ssid, password);
+    udp.begin(localPort);
+}
+
+String WiFiToPC::getLocalIP() const {
+    return WiFi.softAPIP().toString();
+}
+
+bool WiFiToPC::receiveData(float& velocity, float& velocityAngle) {
+    int packetSize = udp.parsePacket();
+    if (packetSize) {
+        char incomingPacket[packetSize + 1];
+        int len = udp.read(incomingPacket, packetSize);
+        if (len > 0) {
+            incomingPacket[len] = '\0';
+            String dataStr(incomingPacket);
+            int commaIndex = dataStr.indexOf(',');
+            if (commaIndex > 0) {
+                velocity = dataStr.substring(0, commaIndex).toFloat();
+                velocityAngle = dataStr.substring(commaIndex + 1).toFloat();
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+void WiFiToPC::sendData(float x, float y) {
+    String dataStr = String(x) + "," + String(y);
+    udp.beginPacket(udp.remoteIP(), udp.remotePort());
+    udp.write((const uint8_t*)dataStr.c_str(), dataStr.length());
+    udp.endPacket();
+}

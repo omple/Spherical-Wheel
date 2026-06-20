@@ -5,6 +5,7 @@ class WheelKinematics {
         void getWheelSpeeds(float& wheelOneSpeed, float& wheelTwoSpeed, float& wheelThreeSpeed) const;
         void setRobotVelocity(float linearVelocity, float velocityAngle);
         void getRobotVelocity(float& linearVelocity, float& velocityAngle) const;
+        float bindWheelSpeedsToVelocity(float velocity, float maxVelocity);
 
     private:
         // Wheel radius in meters

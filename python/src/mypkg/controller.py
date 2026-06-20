@@ -27,6 +27,18 @@ class Controller:
         if self.connected:
             return mypkg.read(size)
         return None
+    
+    def get_left_stick(self):
+        data_x = self.read(1)
+        data_y = self.read(2)
+        if data_x and data_y:
+            xPos = int.from_bytes(data_x, byteorder='little', signed=True)
+            yPos = int.from_bytes(data_y, byteorder='little', signed=True)
+
+            xPos = map(xPos, 0, 255, -1.0, 1.0)
+            yPos = map(yPos, 0, 255, -1.0, 1.0)
+            return xPos, yPos
+        return None, None
 
     def write(self, data: bytes):
         if self.connected:

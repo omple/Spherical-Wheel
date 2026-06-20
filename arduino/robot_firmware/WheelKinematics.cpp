@@ -60,9 +60,9 @@ void WheelKinematics::setRobotVelocity(float linearVelocity, float velocityAngle
       }
     }
 
-    this->wheelOneSpeed = abs(M1);
-    this->wheelTwoSpeed = abs(M2);
-    this->wheelThreeSpeed = abs(M3);
+    this->wheelOneSpeed = abs(bindWheelSpeedsToVelocity(M1, MAX_RPM));
+    this->wheelTwoSpeed = abs(bindWheelSpeedsToVelocity(M2, MAX_RPM));
+    this->wheelThreeSpeed = abs(bindWheelSpeedsToVelocity(M3, MAX_RPM));
 }
 
 /// @brief Gets the robot's linear velocity and angle.
@@ -71,4 +71,17 @@ void WheelKinematics::setRobotVelocity(float linearVelocity, float velocityAngle
 void WheelKinematics::getRobotVelocity(float& linearVelocity, float& velocityAngle) const {
     linearVelocity = this->linearVelocity;
     velocityAngle = this->velocityAngle;
+}
+
+/// @brief Binds the wheel speeds to the maximum velocity.
+/// @param velocity the current velocity of the wheel
+/// @param maxVelocity the maximum velocity that the wheel can physically achieve
+/// @return the bounded velocity
+float WheelKinematics::bindWheelSpeedsToVelocity(float velocity, float maxVelocity) {
+    if (velocity > maxVelocity) {
+        velocity = maxVelocity;
+    } else if (velocity < -maxVelocity) {
+        velocity = -maxVelocity;
+    }
+    return velocity;
 }

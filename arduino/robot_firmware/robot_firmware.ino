@@ -1,15 +1,22 @@
 #include <Arduino.h>
 #include "src/local_lib/DynamixelMotor.h"
 #include "src/local_lib/DynamixelRS485.h"
+#include "src/local_lib/WiFiToPC.h"
+#include "HolyBroOpticalFlow.h"
 #include "WheelKinematics.h"
 #include "config.h"
-#include "BluetoothToPC.h"
 #include "M5StickControls.h"
+#include <SoftwareSerial.h>
+
 
 // Global objects
 WheelKinematics wheelKinematics(WHEEL_RADIUS, MAX_RPM);
-BluetoothToPC bluetooth;
+WiFiToPC wifiToPC(WIFI_SSID, WIFI_PASSWORD, WIFI_UDP_PORT);
 M5StickControls m5Controls;
+SoftwareSerial opticalFlowSerial(FLOW_SENSOR_RX, FLOW_SENSOR_TX);
+HolyBroOpticalFlow opticalFlow(opticalFlowSerial);
+
+
 
 
 // Dynamixel motor setup
@@ -22,11 +29,13 @@ void setup() {
   // Put your setup code here, to run once.
   m5Controls.init();
 
+  opticalFlow.begin(FLOW_BAUD_RATE);
+
   m5Controls.clearScreen();
   m5Controls.printScreen("Initializing...");
   delay(1000);
   
-  bluetooth.begin(BLUETOOTH_DEVICE_NAME);
+  //bluetooth.begin(BLUETOOTH_DEVICE_NAME);
   dxlBus.begin();
   motor1.beginVelocityMode();
   motor2.beginVelocityMode();
@@ -36,10 +45,13 @@ void setup() {
 
   m5Controls.clearScreen();
   m5Controls.printScreen("Setup Complete");
+
+  wifiToPC.begin();
 }
 
 void loop() {
   // Put your main code here, to run repeatedly:
+  opticalFlow.update();
 
   // Receive velocity and angle data from Bluetooth
   float targetVelocity = 0.0f; 
@@ -48,9 +60,11 @@ void loop() {
   if(m5Controls.loopCounter()){
     m5Controls.clearScreen();
     m5Controls.printScreen("Target Velocity: " + String(targetVelocity) + "\nTarget Angle: " + String(targetAngle));
+    m5Controls.printScreen("Optical Flow - dx: " + String(opticalFlow.dx()) + " dy: " + String(opticalFlow.dy()) + " squal: " + String(opticalFlow.squal()));
   }
 
-  bluetooth.receiveVelocityData(targetVelocity, targetAngle);
+  // Check for incoming UDP data
+  wifiToPC.receiveData(targetVelocity, targetAngle);
 
   // Set the robot's velocity and angle, and update wheel speeds accordingly
   wheelKinematics.setRobotVelocity(targetVelocity, targetAngle);

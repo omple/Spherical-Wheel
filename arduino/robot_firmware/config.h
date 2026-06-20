@@ -5,6 +5,11 @@
 #define MAX_RPM 29.0f // maximum revolutions per minute for the Dynamixel motors
 #define MAX_SPEED_MPS (2.0f * 3.14159f * WHEEL_RADIUS * (MAX_RPM / 60.0f)) // maximum speed in meters per second
 
+// Flow sensor configuration
+#define FLOW_SENSOR_RX 32 // GPIO pin for RX
+#define FLOW_SENSOR_TX 33 // GPIO pin for TX
+#define FLOW_BAUD_RATE 115200 // Baud rate for optical flow sensor
+
 // Serial communication parameters
 #define SERIAL_BAUD_RATE 115200
 
@@ -17,3 +22,8 @@
 
 // Bluetooth configuration
 #define BLUETOOTH_DEVICE_NAME "BT_Spherical_Wheel"
+
+// Wifi configuration
+#define WIFI_SSID "ESP32-Spherical-Wheel"
+#define WIFI_PASSWORD "123456789"
+#define WIFI_UDP_PORT 4210

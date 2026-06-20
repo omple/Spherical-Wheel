@@ -3,23 +3,22 @@
 #include "BluetoothSerial.h"
 #include "config.h"
 
-BluetoothSerial SerialBT;
-
 BluetoothToPC::BluetoothToPC() {
 }
 
 /// @brief Initializes the Bluetooth connection with the specified device name.
 /// @param deviceName The name of the Bluetooth device to connect to.
 /// @return True if the connection is successful, false otherwise.
-bool BluetoothToPC::begin(String deviceName) {
-    SerialBT.setTimeout(50);
-    return SerialBT.begin(deviceName);
+bool BluetoothToPC::begin(String deviceName, BluetoothSerial& SerialBT) {
+    btSerial.setTimeout(50);
+    btSerial = SerialBT;
+    return btSerial.begin(deviceName);
 }
 
 /// @brief Checks if the Bluetooth connection is established.
 /// @return True if connected, false otherwise.
 bool BluetoothToPC::isConnected() {
-    return SerialBT.connected();
+    return btSerial.connected();
 }
 
 /// @brief Sends odometry data via Bluetooth.
@@ -28,7 +27,7 @@ bool BluetoothToPC::isConnected() {
 void BluetoothToPC::sendOdometryData(float x, float y) {
     if (isConnected()) {
         String data = String(x) + "," + String(y);
-        SerialBT.println(data);
+        btSerial.println(data);
     }
 }
 
@@ -37,11 +36,11 @@ void BluetoothToPC::sendOdometryData(float x, float y) {
 /// @param velocity The received linear velocity in meters per second.
 /// @param velocityAngle The received angular velocity in radians per second.
 void BluetoothToPC::receiveVelocityData(float& velocity, float& velocityAngle) {
-    if (!isConnected() || !SerialBT.available()) {
+    if (!isConnected() || !btSerial.available()) {
         return;
     }
 
-    String data = SerialBT.readStringUntil('\n');
+    String data = btSerial.readStringUntil('\n');
     data.trim();
 
     if (data.length() == 0) {
@@ -50,7 +49,7 @@ void BluetoothToPC::receiveVelocityData(float& velocity, float& velocityAngle) {
 
     // Handshake support for Python connect()
     if (data == "PING") {
-        SerialBT.println("ACK");
+        btSerial.println("ACK");
         return;
     }
 
