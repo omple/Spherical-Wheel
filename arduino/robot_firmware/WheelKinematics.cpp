@@ -1,14 +1,18 @@
 #include "WheelKinematics.h"
 #include <Arduino.h>
 #include <cmath>
+#include "src/local_lib/DynamixelMotor.h"
 
 #define PI 3.14159265358979323846
 
 /// @brief Constructor for the WheelKinematics class, initializes wheel radius and maximum RPM, and sets initial velocities to zero.
 /// @param wheelRadius 
 /// @param MAX_RPM 
-WheelKinematics::WheelKinematics(float wheelRadius, float MAX_RPM)
-    : wheelRadius(wheelRadius), MAX_RPM(MAX_RPM), linearVelocity(0.0f), velocityAngle(0.0f), wheelOneSpeed(0.0f), wheelTwoSpeed(0.0f), wheelThreeSpeed(0.0f) {
+/// @param motor1 Reference to the first dynamixel motor
+/// @param motor2 Reference to the second dynamixel motor
+/// @param motor3 Reference to the third dynamixel motor
+WheelKinematics::WheelKinematics(float wheelRadius, float MAX_RPM, DynamixelMotor& motor1, DynamixelMotor& motor2, DynamixelMotor& motor3)
+    : wheelRadius(wheelRadius), MAX_RPM(MAX_RPM), linearVelocity(0.0f), velocityAngle(0.0f), wheelOneSpeed(0.0f), wheelTwoSpeed(0.0f), wheelThreeSpeed(0.0f), motor1(motor1), motor2(motor2), motor3(motor3) {
 }
 
 /// @brief Gets the speeds of the three wheels.
@@ -33,20 +37,54 @@ void WheelKinematics::setRobotVelocity(float linearVelocity, float velocityAngle
     float M1 = 0, M2 = 0,M3 = 0;
     if(abs(linearVelocity) > 0.1){
       if((angle < 180 && angle > 90) || (angle > -180 && angle < -135)){
+        if(pastState != 1){
+            pastState = 1;
+            motor2.stop();
+            motor1.setTorque(true);
+            motor2.setTorque(false);
+            motor3.setTorque(true);
+        }
         M1 = linearVelocity * sin(velocityAngle) - linearVelocity * cos(velocityAngle) * tan(-7*PI/4);
         M3 = linearVelocity * cos(velocityAngle) / cos(-7*PI/4);
       }else if (angle < -45 && angle > -135){
+        if(pastState != 2){
+            pastState = 2;
+            motor1.stop();
+            motor1.setTorque(false);
+            motor2.setTorque(true);
+            motor3.setTorque(true);
+        }
         M2 = (linearVelocity * sin(velocityAngle)- linearVelocity * cos(velocityAngle) * tan(-7*PI/4)) / (sin(-1*PI/4) - cos(-1*PI/4) * tan(-7*PI/4));
         M3 = ( linearVelocity *sin(velocityAngle)- linearVelocity * cos(velocityAngle) * tan(-1*PI/4)) / (sin(-7*PI/4) - cos(-7*PI/4) * tan(-1*PI/4));
       }else{
+        if(pastState != 3){
+            pastState = 3;
+            motor3.stop();
+            motor1.setTorque(true);
+            motor2.setTorque(true);
+            motor3.setTorque(false);
+        }
         M1 = linearVelocity * sin(velocityAngle) - linearVelocity * cos(velocityAngle) * tan(-1*PI/4);
         M2 = linearVelocity * cos(velocityAngle) / cos(-1*PI/4);
       }
+    }else{
+        pastState = 0;
+        motor1.stop();
+        motor2.stop();
+        motor3.stop();
+        motor1.setTorque(false);
+        motor2.setTorque(false);
+        motor3.setTorque(false);
+        return;
     }
 
     this->wheelOneSpeed = fabs(bindWheelSpeedsToVelocity(M1 * MAX_RPM * 0.8, MAX_RPM));
     this->wheelTwoSpeed = fabs(bindWheelSpeedsToVelocity(M2 * MAX_RPM * 0.8, MAX_RPM));
     this->wheelThreeSpeed = fabs(bindWheelSpeedsToVelocity(M3 * MAX_RPM * 0.8, MAX_RPM));
+
+    motor1.setVelocityRPM(this->wheelOneSpeed);
+    motor2.setVelocityRPM(this->wheelTwoSpeed);
+    motor3.setVelocityRPM(this->wheelThreeSpeed);
 }
 
 /// @brief Gets the robot's linear velocity and angle.

@@ -7,9 +7,14 @@
 #include "M5StickControls.h"
 #include <SoftwareSerial.h>
 
+// Dynamixel motor setup
+DynamixelRS485 dxlBus(DXL_SERIAL, DYNAMIXEL_RX_PIN, DYNAMIXEL_TX_PIN, DYNAMIXEL_BAUD_RATE, DYNAMIXEL_PROTOCOL_VERSION);
+DynamixelMotor motor1(dxlBus, 1, MAX_RPM);
+DynamixelMotor motor2(dxlBus, 2, MAX_RPM);
+DynamixelMotor motor3(dxlBus, 3, MAX_RPM);
 
 // Global objects
-WheelKinematics wheelKinematics(WHEEL_RADIUS, MAX_RPM);
+WheelKinematics wheelKinematics(WHEEL_RADIUS, MAX_RPM, motor1, motor2, motor3);
 WiFiToPC wifiToPC(WIFI_SSID, WIFI_PASSWORD, WIFI_UDP_PORT);
 M5StickControls m5Controls;
 SoftwareSerial opticalFlowSerial(FLOW_SENSOR_RX, FLOW_SENSOR_TX);
@@ -17,11 +22,7 @@ SoftwareSerial opticalFlowSerial(FLOW_SENSOR_RX, FLOW_SENSOR_TX);
 
 
 
-// Dynamixel motor setup
-DynamixelRS485 dxlBus(DXL_SERIAL, DYNAMIXEL_RX_PIN, DYNAMIXEL_TX_PIN, DYNAMIXEL_BAUD_RATE, DYNAMIXEL_PROTOCOL_VERSION);
-DynamixelMotor motor1(dxlBus, 1, MAX_RPM);
-DynamixelMotor motor2(dxlBus, 2, MAX_RPM);
-DynamixelMotor motor3(dxlBus, 3, MAX_RPM);
+
 
 void setup() {
   // Put your setup code here, to run once.
@@ -36,11 +37,11 @@ void setup() {
   //bluetooth.begin(BLUETOOTH_DEVICE_NAME);
   dxlBus.begin();
   motor1.beginVelocityMode();
-  motor1.setTorque(true);
+  motor1.setTorque(false);
   motor2.beginVelocityMode();
-  motor2.setTorque(true);
+  motor2.setTorque(false);
   motor3.beginVelocityMode();
-  motor3.setTorque(true);
+  motor3.setTorque(false);
 
   delay(1000);
 
