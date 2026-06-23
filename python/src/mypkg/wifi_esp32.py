@@ -18,15 +18,15 @@ class WifiUDP:
         self.tx_sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
         return True
 
-    def receive_data(self, xPos, yPos):
+    def receive_data(self):
         if self.rx_sock:
             try:
                 data, addr = self.rx_sock.recvfrom(1024)
                 decoded_data = data.decode().strip()
                 x_str, y_str = decoded_data.split(',')
-                xPos[0] = float(x_str)
-                yPos[0] = float(y_str)
-                return True
+                xPos = float(x_str)
+                yPos = float(y_str)
+                return xPos, yPos
             except Exception as e:
                 print(f"Error receiving UDP data: {e}")
         return False

@@ -7,4 +7,5 @@ Description-Content-Type: text/markdown
 Requires-Dist: toml
 Requires-Dist: hidapi
 Requires-Dist: pyserial
+Requires-Dist: numpy
 Requires-Dist: imgui-bundle

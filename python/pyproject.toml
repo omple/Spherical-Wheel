@@ -15,5 +15,7 @@ dependencies = [
     "toml",
     "hidapi",
     "pyserial",
+    "numpy",
+    "opencv-python",
     "imgui-bundle"
 ]

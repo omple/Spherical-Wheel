@@ -6,9 +6,10 @@
 #define MAX_SPEED_MPS (2.0f * 3.14159f * WHEEL_RADIUS * (MAX_RPM / 60.0f)) // maximum speed in meters per second
 
 // Flow sensor configuration
+#define FLOW_SERIAL Serial1 // Use Serial1 for the optical flow sensor
 #define FLOW_SENSOR_RX 32 // GPIO pin for RX
-#define FLOW_SENSOR_TX 0 // GPIO pin for TX
-#define FLOW_BAUD_RATE 115200 // Baud rate for optical flow sensor
+#define FLOW_SENSOR_TX 33 // GPIO pin for TX
+#define FLOW_BAUD_RATE 19200 // Baud rate for optical flow sensor
 
 // Serial communication parameters
 #define SERIAL_BAUD_RATE 115200

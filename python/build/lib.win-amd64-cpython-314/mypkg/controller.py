@@ -27,6 +27,29 @@ class Controller:
         if self.connected:
             return mypkg.read(size)
         return None
+    
+    def map_val(self, x, in_min, in_max, out_min, out_max):
+        return (x - in_min) * (out_max - out_min) / (in_max - in_min) + out_min
+
+    def print_raw_data(self):
+        data = self.read(64)
+        if data:
+            print("Raw Data:", data)
+        else:
+            print("No data received.")
+
+    def get_left_stick(self):
+        data_x = self.read(2)
+        data_y = self.read(3)
+        if data_x and data_y:
+            xPos = int.from_bytes(data_x, byteorder='little', signed=False)
+            yPos = int.from_bytes(data_y, byteorder='little', signed=False)
+        #print(f"Raw Left Stick Data: x={xPos}, y={yPos}")
+
+            xPos = self.map_val(1.0 * xPos, 1, 66000 , -1.0, 1.0)
+            yPos = self.map_val(1.0 * yPos, 16800000, 19000, -1.0, 1.0)
+            return xPos, yPos
+        return 0.0, 0.0
 
     def write(self, data: bytes):
         if self.connected:

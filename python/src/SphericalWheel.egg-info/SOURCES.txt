@@ -6,10 +6,13 @@ src/SphericalWheel.egg-info/SOURCES.txt
 src/SphericalWheel.egg-info/dependency_links.txt
 src/SphericalWheel.egg-info/requires.txt
 src/SphericalWheel.egg-info/top_level.txt
+src/mypkg/UI.py
 src/mypkg/__init__.py
 src/mypkg/_hidwrap.c
+src/mypkg/camera.py
 src/mypkg/controller.py
 src/mypkg/main.py
 src/mypkg/serial_bluetooth.py
+src/mypkg/wifi_esp32.py
 vendor/hidapi/windows/hid.c
 vendor/hidapi/windows/hid.c
