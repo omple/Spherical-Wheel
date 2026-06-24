@@ -1,0 +1,147 @@
+
+import sys
+from pathlib import Path
+
+import cv2
+import numpy as np
+import toml
+
+class Camera:
+    @staticmethod
+    def load_calibration(path):
+        data = np.load(path)
+        if 'camera_matrix' in data:
+            mtx = data['camera_matrix']
+        else:
+            raise KeyError('camera matrix not found in calibration file')
+
+        if 'dist_coeff' in data:
+            dist = data['dist_coeff']
+        else:
+            # allow empty
+            dist = np.zeros((5,))
+
+        return mtx, dist
+
+    def __init__(self, calibration_path=None, camera_index=None, tag_id=None, marker_cm=None):
+        # dictionary selection, adjust as needed
+        self.aruco_dict = cv2.aruco.getPredefinedDictionary(cv2.aruco.DICT_5X5_250)
+        self.parameters = cv2.aruco.DetectorParameters()
+
+        # create the detector object once
+        self.detector = cv2.aruco.ArucoDetector(self.aruco_dict, self.parameters)
+
+        # resolve values: constructor args > config > hardcoded defaults
+        self.calibration_path = str(calibration_path)
+        self.camera_index = int(camera_index if camera_index is not None else 1)
+        self.selected_tag_id = int(tag_id if tag_id is not None else 20)    
+        marker_cm_val = float(marker_cm if marker_cm is not None else 5.0)
+        self.marker_length_m = marker_cm_val / 100.0
+
+        try:
+            calib_path = Path(__file__).resolve().parent / "CameraCalibration" / "calibration.npz"
+            self.camera_matrix, self.dist_coeffs = self.load_calibration(calib_path)
+        except Exception as e:
+            print('Failed to load calibration:', e)
+            sys.exit(1)
+
+        self.fx = float(self.camera_matrix[0, 0])
+        self.fy = float(self.camera_matrix[1, 1])
+        self.cx = float(self.camera_matrix[0, 2])
+        self.cy = float(self.camera_matrix[1, 2])
+
+        self.cap = None
+
+    def estimate_pose_single_markers(self, corners, marker_size, camera_matrix, dist_coeffs):
+        """
+        corners: list/array of detected marker corners from ArUco detector
+        marker_size: side length of marker (same as self.marker_length_m)
+        camera_matrix: intrinsic matrix
+        dist_coeffs: distortion coefficients
+
+        Returns:
+            rvecs, tvecs, obj_points  (matching old estimatePoseSingleMarkers signature)
+        """
+        # 3D points of the square marker in its own coordinate frame
+        marker_points = np.array([
+            [-marker_size / 2,  marker_size / 2, 0],
+            [ marker_size / 2,  marker_size / 2, 0],
+            [ marker_size / 2, -marker_size / 2, 0],
+            [-marker_size / 2, -marker_size / 2, 0]
+        ], dtype=np.float32)
+
+        rvecs = []
+        tvecs = []
+        obj_points = []
+
+        for c in corners:
+            # c is 4 corner points in image coordinates
+            retval, rvec, tvec = cv2.solvePnP(
+                marker_points,
+                c,
+                camera_matrix,
+                dist_coeffs,
+                useExtrinsicGuess=False,
+                flags=cv2.SOLVEPNP_IPPE_SQUARE  # good for planar square markers
+            )
+            rvecs.append(rvec)
+            tvecs.append(tvec)
+            obj_points.append(marker_points)
+
+        # To closely mimic old behavior you can return arrays:
+        return np.array(rvecs), np.array(tvecs), np.array(obj_points)        
+
+    def start_camera(self):
+        self.cap = cv2.VideoCapture(self.camera_index, cv2.CAP_DSHOW)
+        if not self.cap.isOpened():
+            print('Failed to open camera')
+            sys.exit(1)
+
+        return self.cap
+
+    def read_frame(self, cap):
+        ret, frame = cap.read()
+        if not ret:
+            print('Failed to read frame from camera')
+            return None
+        return frame
+
+    def process_frame(self, frame):
+        gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
+        corners, ids, _ = self.detector.detectMarkers(gray)
+
+        detection = 0
+
+        if ids is not None:
+            rvecs, tvecs, _ = self.estimate_pose_single_markers(corners, self.marker_length_m, self.camera_matrix, self.dist_coeffs)
+            for i, marker_id in enumerate(ids.flatten()):
+                if int(marker_id) != self.selected_tag_id:
+                    continue
+
+                c = corners[i]
+                if c is None:
+                    continue
+                c = np.array(c).reshape(-1, 2)
+                u, v = c.mean(axis=0)
+
+                t = tvecs[i].reshape(3)
+                z = t[2]
+                dx_m = (u - self.cx) * z / self.fx
+                dy_m = (v - self.cy) * z / self.fy
+
+                detection = {
+                        'marker_id': int(marker_id),
+                        'center_px': (float(u), float(v)),
+                        'translation_m': tuple(float(value) for value in t),
+                        'distance_cm': float(np.linalg.norm(t) * 100.0),
+                        'offset_cm': (float(dx_m * 100.0), float(dy_m * 100.0)),
+                    }
+
+        return detection
+
+    def quit_camera(self, cap=None):
+        camera = cap if cap is not None else self.cap
+        if camera is not None:
+            camera.release()
+        cv2.destroyAllWindows()
+

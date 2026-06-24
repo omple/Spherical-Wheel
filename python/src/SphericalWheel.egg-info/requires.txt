@@ -2,4 +2,6 @@ toml
 hidapi
 pyserial
 numpy
+opencv-python
+dearpygui
 imgui-bundle

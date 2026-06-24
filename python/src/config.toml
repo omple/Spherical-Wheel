@@ -11,10 +11,16 @@ name = "spherical_robot"
 wheel_radius_m = 0.045
 max_speed_mps = 1.2
 no_robot = true
+has_camera = true
 
 [sensors]
 flow_camera = true
-camera = true
+
+[camera]
+calib = "python\\src\\mypkg\\CameraCalibration\\calibration.npz"
+camera = 1
+tag_id = 20
+marker_cm = 5.0
 
 [controller]
 vendor_id = 0x054c

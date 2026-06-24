@@ -17,5 +17,6 @@ dependencies = [
     "pyserial",
     "numpy",
     "opencv-python",
+    "dearpygui",
     "imgui-bundle"
 ]
