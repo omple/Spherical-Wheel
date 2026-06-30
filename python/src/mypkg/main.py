@@ -1,13 +1,22 @@
-from math import atan2
+import sys
 from pathlib import Path
-import threading
-import time
 import toml
 
-from controller import Controller
-from wifi_esp32 import WifiUDP
-from camera import Camera
-from UI import RobotDisplay
+
+SRC_ROOT = Path(__file__).resolve().parents[1]
+if str(SRC_ROOT) not in sys.path:
+    sys.path.insert(0, str(SRC_ROOT))
+
+try:
+    from mypkg.controller import Controller
+    from mypkg.wifi_esp32 import WifiUDP
+    from mypkg.camera import Camera
+    from mypkg.frame.robot_frame import RobotFrame
+except ImportError:
+    from controller import Controller
+    from wifi_esp32 import WifiUDP
+    from camera import Camera
+    from frame.robot_frame import RobotFrame
 
 
 def load_config():
@@ -64,7 +73,7 @@ def main():
         print("Camera mode enabled. Initializing camera.")
         cap = camera.start_camera()
 
-    display = RobotDisplay(
+    robot_frame = RobotFrame(
         controller=controller,
         wifi_esp32=wifi_esp32,
         camera=camera,
@@ -74,7 +83,7 @@ def main():
     )
 
     print("Starting display...")
-    display.run()
+    robot_frame.run()
 
 
 if __name__ == "__main__":

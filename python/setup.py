@@ -18,6 +18,6 @@ ext_modules = [
 
 setup(
     package_dir={"": "src"},
-    packages=["mypkg"],
+    packages=["mypkg", "mypkg.UI", "mypkg.UI.windows"],
     ext_modules=ext_modules,
 )
