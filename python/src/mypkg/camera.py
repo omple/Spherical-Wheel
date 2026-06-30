@@ -125,17 +125,18 @@ class Camera:
                 u, v = c.mean(axis=0)
 
                 t = tvecs[i].reshape(3)
-                z = t[2]
-                dx_m = (u - self.cx) * z / self.fx
-                dy_m = (v - self.cy) * z / self.fy
 
+                dx_m = float(t[0])
+                dy_m = float(t[1])
+                z_m  = float(t[2])
+                
                 detection = {
-                        'marker_id': int(marker_id),
-                        'center_px': (float(u), float(v)),
-                        'translation_m': tuple(float(value) for value in t),
-                        'distance_cm': float(np.linalg.norm(t) * 100.0),
-                        'offset_cm': (float(dx_m * 100.0), float(dy_m * 100.0)),
-                    }
+                    'marker_id': int(marker_id),
+                    'center_px': (float(u), float(v)),
+                    'translation_m': tuple(float(value) for value in t),
+                    'distance_cm': float(np.linalg.norm(t) * 100.0),
+                    'offset_cm': (float(dx_m * 100.0), float(dy_m * 100.0)),
+                }
 
         return detection
 
