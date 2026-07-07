@@ -30,7 +30,6 @@ class Controller:
                 pass
 
             time.sleep(0.25)
-
         return False
 
     def read(self, size=64):
@@ -39,26 +38,31 @@ class Controller:
         return None
     
     def map_val(self, x, in_min, in_max, out_min, out_max):
-        return (x - in_min) * (out_max - out_min) / (in_max - in_min) + out_min
+        if self.connected:
+            return (x - in_min) * (out_max - out_min) / (in_max - in_min) + out_min
+        return None
 
     def print_raw_data(self):
-        data = self.read(64)
-        if data:
-            print("Raw Data:", data)
-        else:
-            print("No data received.")
+        if self.connected:
+            data = self.read(64)
+            if data:
+                print("Raw Data:", data)
+        print("No data received.")
+
 
     def get_left_stick(self):
-        data_x = self.read(2)
-        data_y = self.read(3)
-        if data_x and data_y:
-            xPos = int.from_bytes(data_x, byteorder='little', signed=False)
-            yPos = int.from_bytes(data_y, byteorder='little', signed=False)
-        #print(f"Raw Left Stick Data: x={xPos}, y={yPos}")
+        if self.connected:
+            data_x = self.read(2)
+            data_y = self.read(3)
+            if data_x and data_y:
+                xPos = int.from_bytes(data_x, byteorder='little', signed=False)
+                yPos = int.from_bytes(data_y, byteorder='little', signed=False)
+            #print(f"Raw Left Stick Data: x={xPos}, y={yPos}")
 
-            xPos = self.map_val(1.0 * xPos, 1, 66000 , -1.0, 1.0)
-            yPos = self.map_val(1.0 * yPos, 16800000, 19000, -1.0, 1.0)
-            return xPos, yPos
+                xPos = self.map_val(1.0 * xPos, 1, 66000 , -1.0, 1.0)
+                yPos = self.map_val(1.0 * yPos, 16800000, 19000, -1.0, 1.0)
+                return xPos, yPos
+            return 0.0,0.0
         return 0.0, 0.0
 
     def write(self, data: bytes):

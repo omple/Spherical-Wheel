@@ -1,7 +1,7 @@
 #include "M5StickControls.h"
 
 int loopPrintCnt = 0;
-int PRINTCNTMAX = 7;
+int PRINTCNTMAX = 4;
 /// @brief Constructor for the M5StickControls class.
 M5StickControls::M5StickControls() {
 }

@@ -10,7 +10,7 @@ baud = 115200
 name = "spherical_robot"
 wheel_radius_m = 0.045
 max_speed_mps = 1.2
-no_robot = true
+no_robot = false
 has_camera = true
 
 [sensors]

@@ -13,24 +13,26 @@ def robot_loop(curr_state):
                 enabled = state.enabled
 
             if connected and enabled:
+                # poll controller
                 if curr_state.controller is not None:
                     left_stick_x, left_stick_y = curr_state.controller.get_left_stick()
                 else:
                     left_stick_x, left_stick_y = 0.0, 0.0
-
+                # store controller info
                 with curr_state.lock:
                     state.controller_left_stick_x = left_stick_x if left_stick_x is not None else 0.0
                     state.controller_left_stick_y = left_stick_y if left_stick_y is not None else 0.0
-
+                # calculate velocity and send to controller
                 if left_stick_x is not None and left_stick_y is not None:
                     velocity = (left_stick_x**2 + left_stick_y**2) ** 0.5
                     angle = atan2(left_stick_y, left_stick_x)
-
+                
                     if curr_state.robot_is_real:
                         curr_state.wifi_esp32.send_data(velocity, angle)
-
+                # read data from sensor
                 if curr_state.robot_is_real:
                     x_ode, y_ode = curr_state.wifi_esp32.receive_data()
+                    print(x_ode,y_ode)
                 else:
                     x_ode, y_ode = 0.0, 0.0
 
@@ -46,7 +48,6 @@ def robot_loop(curr_state):
                             state.telemetry_path_y.pop(0)
 
                         state.status = "Receiving telemetry"
-
                 if curr_state.camera_is_real and curr_state.camera is not None:
                     if curr_state.cap is None or not curr_state.cap.isOpened():
                         curr_state.cap = curr_state.camera.start_camera()
@@ -56,8 +57,8 @@ def robot_loop(curr_state):
 
                     with curr_state.lock:
                         state.last_camera_data = str(data) if data else "No camera data"
-                        state.camera_x_cm = data["offset_cm"][0] if data else 0.0
-                        state.camera_y_cm = data["offset_cm"][1] if data else 0.0
+                        state.camera_x_cm = data["x_from_center_cm"] if data else 0.0
+                        state.camera_y_cm = data["y_from_center_cm"] if data else 0.0
 
             elif connected and not enabled:
                 with curr_state.lock:

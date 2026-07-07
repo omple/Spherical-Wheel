@@ -27,7 +27,8 @@ def load_config():
 
 def connect_all(controller, wifi_esp32):
     if not controller.connect(timeout=8):
-        raise TimeoutError("Controller did not connect")
+        print("Controller did not connect")
+        controller = None
 
     if not wifi_esp32.connect():
         raise TimeoutError("WiFi ESP32 did not connect")
