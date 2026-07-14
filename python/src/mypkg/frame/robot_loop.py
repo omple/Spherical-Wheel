@@ -32,12 +32,13 @@ def robot_loop(curr_state):
                 # read data from sensor
                 if curr_state.robot_is_real:
                     x_ode, y_ode = curr_state.wifi_esp32.receive_data()
-                    print(x_ode,y_ode)
                 else:
                     x_ode, y_ode = 0.0, 0.0
 
                 with curr_state.lock:
                     if x_ode is not None and y_ode is not None:
+                        x_ode = x_ode / 10000
+                        y_ode = y_ode / 10000
                         state.telemetry_x = x_ode
                         state.telemetry_y = y_ode
                         state.telemetry_path_x.append(x_ode)
@@ -72,7 +73,7 @@ def robot_loop(curr_state):
                     state.controller_left_stick_x = 0.0
                     state.controller_left_stick_y = 0.0
 
-            time.sleep(0.01)
+            time.sleep(0.005)
 
     finally:
         if curr_state.cap is not None:

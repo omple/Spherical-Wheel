@@ -1,28 +1,75 @@
-# Spherical-Wheel
+# Spherical Wheel
 
-## How to set up
+This repository contains two parts that work together:
 
-There are two sections, one to set up the arduino code, and one section to set up the python code.
+- `arduino/robot_firmware/` runs on the robot controller and drives the motors, optical flow sensor, and M5Stick display.
+- `python/` runs on the laptop and provides the controller UI, camera support, WiFi communication, and robot state display.
 
-# Arduino
-Inside \robot_firmware, the robot_firmware.ino is what is deployed to the microcontroller. From this the code can then use all the other adjacent files in order to properly run.
-Inside local library, make sure that all the named libraries are imported via the Arduino software as .zip libraries. From this make sure that the local_lib also has the reusable code for other projects.
+## Repository Layout
 
-## Config.h
-config.h will store all the important constants and config for the controller.
+- `arduino/robot_firmware/robot_firmware.ino` is the Arduino sketch you upload to the microcontroller.
+- `arduino/robot_firmware/config.h` contains the main robot constants and pin assignments.
+- `arduino/robot_firmware/src/local_lib/` contains reusable firmware code used by the sketch.
+- `python/src/mypkg/main.py` is the main laptop entry point.
+- `python/src/config.toml` stores the laptop configuration for controller IDs, WiFi, robot mode, and camera settings.
 
-# Python
-Make sure the correct Python libraries are installed first.
-Do this by running:
-- python -m pip install --upgrade pip setuptools wheel
-- pip install .
-Run this in the python terminal in the Spherical-Wheel\python subfolder.
+## Arduino Firmware
 
-- toml
-- hidapi
-- pyserial
-- imgui-bundle
+Open `arduino/robot_firmware/robot_firmware.ino` in the Arduino IDE and upload it to the board.
 
+Before uploading, make sure the required libraries are installed in the Arduino IDE:
 
+- `M5StickCPlus`
+- `Dynamixel2Arduino`
 
-Additional controller information: https://web.archive.org/web/20210301230721/https://www.psdevwiki.com/ps4/DS4-USB
+The project also includes local firmware sources under `arduino/robot_firmware/src/local_lib/`, so those files do not need to be installed separately.
+
+The Arduino sketch handles:
+
+- motor initialization and wheel kinematics
+- optical flow updates
+- WiFi UDP communication with the laptop
+- M5Stick screen updates and button handling
+
+If you need to change robot constants, edit `arduino/robot_firmware/config.h`.
+
+## Laptop Software
+
+The Python code provides the laptop-side features:
+
+- controller input handling
+- WiFi communication with the robot
+- camera and calibration support
+- robot frame / UI display
+
+Run the laptop app from the `python/` folder with:
+
+```powershell
+python src/mypkg/main.py
+```
+
+## Install Python Dependencies
+
+Create or activate your Python environment, then install the package from inside the `python/` directory:
+
+```powershell
+python -m pip install --upgrade pip setuptools wheel
+python -m pip install .
+```
+
+The package metadata in `python/pyproject.toml` installs these dependencies:
+
+- `toml`
+- `hidapi`
+- `pyserial`
+- `numpy`
+- `opencv-python`
+- `dearpygui`
+- `imgui-bundle`
+
+## Notes
+
+- The default WiFi settings and controller IDs are defined in `python/src/config.toml`.
+- The Arduino and Python sides must agree on the WiFi SSID, password, and UDP port.
+
+Additional controller reference: https://web.archive.org/web/20210301230721/https://www.psdevwiki.com/ps4/DS4-USB

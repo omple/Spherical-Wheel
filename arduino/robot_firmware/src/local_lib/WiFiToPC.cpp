@@ -6,14 +6,16 @@
 /// @brief Constructor for WiFiToPC class
 /// @param ssid 
 /// @param password 
-/// @param port 
-WiFiToPC::WiFiToPC(String ssid, String password, unsigned int port) : ssid(ssid), password(password), localPort(port) {
+/// @param in_port 
+/// @param out_port 
+WiFiToPC::WiFiToPC(String ssid, String password, unsigned int in_port, unsigned int out_port) : ssid(ssid), password(password), inPort(in_port), outPort(out_port) {
+    // Constructor implementation
 }
 
 void WiFiToPC::begin() {
     WiFi.mode(WIFI_AP);
     WiFi.softAP(ssid, password);
-    udp.begin(localPort);
+    udp.begin(inPort);
 }
 
 String WiFiToPC::getLocalIP() const {
@@ -41,7 +43,7 @@ bool WiFiToPC::receiveData(float& velocity, float& velocityAngle) {
 
 void WiFiToPC::sendData(float x, float y) {
     String dataStr = String(x) + "," + String(y);
-    udp.beginPacket(udp.remoteIP(), udp.remotePort());
+    udp.beginPacket(udp.remoteIP(), outPort);
     udp.write((const uint8_t*)dataStr.c_str(), dataStr.length());
     udp.endPacket();
 }

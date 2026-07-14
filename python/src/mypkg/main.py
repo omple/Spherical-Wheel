@@ -29,9 +29,14 @@ def connect_all(controller, wifi_esp32):
     if not controller.connect(timeout=8):
         print("Controller did not connect")
         controller = None
+    else:
+        print("Controller connected sucessfully")
 
     if not wifi_esp32.connect():
+        print("WiFi ESP32 did not connect")
         raise TimeoutError("WiFi ESP32 did not connect")
+    else:
+        print("WiFi ESP32 connected sucessfully")
 
 
 def main():
@@ -45,7 +50,8 @@ def main():
     wifi_esp32 = WifiUDP(
         ssid=config["wifi"]["ssid"],
         password=config["wifi"]["password"],
-        port=config["wifi"]["udp_port"],
+        in_port=config["wifi"]["udp_in_port"],
+        out_port=config["wifi"]["udp_out_port"],
     )
 
     robot_is_real = not config["robot"].get("no_robot", True)

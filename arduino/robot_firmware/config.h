@@ -27,4 +27,5 @@
 // Wifi configuration
 #define WIFI_SSID "ESP32-Spherical-Wheel"
 #define WIFI_PASSWORD "123456789"
-#define WIFI_UDP_PORT 49999
+#define UDP_IN_PORT 49998
+#define UDP_OUT_PORT 49999

@@ -1,10 +1,11 @@
 import socket
 
 class WifiUDP:
-    def __init__(self, ssid, password, port):
+    def __init__(self, ssid, password, in_port, out_port):
         self.ssid = ssid
         self.password = password
-        self.port = port
+        self.in_port = in_port
+        self.out_port = out_port
         self.rx_sock = None
         self.tx_sock = None
         self.esp32_ip = "192.168.4.1"   # ESP32 remote IP
@@ -12,14 +13,18 @@ class WifiUDP:
     def connect(self):
         self.rx_sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
         self.rx_sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-        self.rx_sock.bind(("0.0.0.0", self.port))
-        self.rx_sock.settimeout(0.1)
+        self.rx_sock.bind(("0.0.0.0", self.in_port))
+        self.rx_sock.settimeout(0.06)
 
         self.tx_sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        self.tx_sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        self.tx_sock.bind(("0.0.0.0", self.out_port))
+        self.tx_sock.settimeout(0.06)
         return True
 
     def receive_data(self):
         if not self.rx_sock:
+            print("Receive socket not initialized. Call connect() first.")
             return None, None
 
         try:
@@ -29,6 +34,7 @@ class WifiUDP:
             return float(x_str), float(y_str)
 
         except socket.timeout:
+            print("UDP receive timed out. No data received.")
             return None, None
 
         except Exception as e:
@@ -39,7 +45,7 @@ class WifiUDP:
         if self.tx_sock:
             try:
                 data = f"{target_velocity},{target_angle}".encode()
-                self.tx_sock.sendto(data, (self.esp32_ip, self.port))
+                self.tx_sock.sendto(data, (self.esp32_ip, self.out_port))
             except Exception as e:
                 print(f"Error sending UDP data: {e}")
 

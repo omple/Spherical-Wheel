@@ -7,7 +7,7 @@
 
 class WiFiToPC {
     public:
-        WiFiToPC(String ssid, String password, unsigned int port);
+        WiFiToPC(String ssid, String password, unsigned int in_port, unsigned int out_port);
         void begin();
         String getLocalIP() const;
         bool receiveData(float& velocity, float& velocityAngle);
@@ -17,7 +17,8 @@ class WiFiToPC {
         WiFiUDP udp;
         String ssid;
         String password;
-        const unsigned int localPort; // Local port to listen on
+        const unsigned int inPort; // Local port to listen on
+        const unsigned int outPort; // Local port to send from
 };
 
 #endif

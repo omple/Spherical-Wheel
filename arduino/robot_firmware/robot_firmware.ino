@@ -16,7 +16,7 @@ DynamixelMotor motor3(dxlBus, 3, MAX_RPM);
 
 // Global objects
 WheelKinematics wheelKinematics(WHEEL_RADIUS, MAX_RPM, motor1, motor2, motor3);
-WiFiToPC wifiToPC(WIFI_SSID, WIFI_PASSWORD, WIFI_UDP_PORT);
+WiFiToPC wifiToPC(WIFI_SSID, WIFI_PASSWORD, UDP_IN_PORT, UDP_OUT_PORT);
 M5StickControls m5Controls;
 
 HolyBroOpticalFlow opticalFlow(FLOW_SERIAL);
@@ -44,7 +44,8 @@ void setup() {
 
   m5Controls.clearScreen();
   m5Controls.printScreen("Setup Complete");
-
+  delay(2000);
+  m5Controls.clearScreen();
   wifiToPC.begin();
   Serial.begin(9600);
 }
@@ -72,6 +73,8 @@ void loop() {
   float wheelOneSpeed, wheelTwoSpeed, wheelThreeSpeed;
   wheelKinematics.getWheelSpeeds(wheelOneSpeed, wheelTwoSpeed, wheelThreeSpeed);
 
+  delay(50);
+  /*
   if(m5Controls.loopCounter()){
     m5Controls.clearScreen();
     m5Controls.printScreen("W1: " + String(wheelOneSpeed) + "W2: " + String(wheelTwoSpeed) + "W3: " + String(wheelThreeSpeed));
@@ -80,4 +83,5 @@ void loop() {
     m5Controls.printScreen("Target Velocity: " + String(kinVelocity) + "\nTarget Angle: " + String(kinAngle));
     m5Controls.printScreen("Position X: " + String(opticalFlow.getDistanceX()) + " Y: " + String(opticalFlow.getDistanceY()));
   }
+  */
 }
