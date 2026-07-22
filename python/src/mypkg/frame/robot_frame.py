@@ -1,4 +1,5 @@
 import threading
+import time
 import dearpygui.dearpygui as dpg
 
 try:
@@ -67,6 +68,7 @@ class RobotFrame:
         update_telemetry_window(self)
         update_camera_window(self)
         update_controller_window(self)
+        
 
     def run(self):
         dpg.create_context()
@@ -94,12 +96,21 @@ class RobotFrame:
         worker = threading.Thread(target=robot_loop, args=(self,), daemon=True)
         worker.start()
 
+        target_frame_seconds = 1.0 / 30.0
+
         while dpg.is_dearpygui_running():
+            frame_start = time.perf_counter()
+
             with self.lock:
                 if self.gui_finished:
                     break
+
             self.update_gui()
             dpg.render_dearpygui_frame()
+
+            frame_time = time.perf_counter() - frame_start
+            if frame_time < target_frame_seconds:
+                time.sleep(target_frame_seconds - frame_time)
 
         with self.lock:
             self.gui_finished = True

@@ -12,7 +12,7 @@ def initialize_telemetry_window(display):
 def build_telemetry_window(display):
     with dpg.window(label="Telemetry", pos=(20, 320), width=300, height=360):
         dpg.add_text(
-            f"Telemetry: x={display.state.telemetry_x:.2f} cm, y={display.state.telemetry_y:.2f} cm",
+            f"Telemetry: x={display.state.telemetry_x:.2f} cm, y={display.state.telemetry_y:.2f} cm, Time: {display.state.telemetry_time_stamp:.2f} ms",
             tag="telemetry_text",
         )
         dpg.add_text(f"Status: {display.state.status}", tag="status_text")
@@ -57,8 +57,9 @@ def update_telemetry_window(display):
         status = display.state.status
         camera_x_cm = display.state.camera_x_cm
         camera_y_cm = display.state.camera_y_cm
+        telemetry_time_stamp = display.state.telemetry_time_stamp
 
-    dpg.set_value("telemetry_text", f"Telemetry: x={telemetry_x:.2f} cm, y={telemetry_y:.2f} cm")
+    dpg.set_value("telemetry_text", f"Telemetry: x={telemetry_x:.2f} cm, y={telemetry_y:.2f} cm, Time: {telemetry_time_stamp:.2f} mss")
     dpg.set_value("status_text", f"Status: {status}")
     dpg.set_value("camera_pos_text", f"Camera X: {camera_x_cm:.2f} cm, Camera Y: {camera_y_cm:.2f} cm")
     dpg.set_value("telemetry_point_series", [[telemetry_x], [telemetry_y]])

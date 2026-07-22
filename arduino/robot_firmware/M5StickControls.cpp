@@ -1,9 +1,14 @@
+#include "esp32-hal.h"
 #include "M5StickControls.h"
 
-int loopPrintCnt = 0;
-int PRINTCNTMAX = 4;
+int lastTime = 0;
+int updateTime = 0;
+int lastScreenTime = 0;
+int screenUpdateTime = 0;
 /// @brief Constructor for the M5StickControls class.
-M5StickControls::M5StickControls() {
+M5StickControls::M5StickControls(const int updateMillis, const int screenMillis) {
+    updateTime = updateMillis;
+    screenUpdateTime = screenMillis;
 }
 
 /// @brief Initializes the M5StickCPlus device.
@@ -12,6 +17,9 @@ void M5StickControls::init() {
     M5.Lcd.setRotation(3);
     M5.Lcd.fillScreen(BLACK);
     M5.Lcd.setCursor(0, 0, 2);
+    
+    lastTime = millis();
+    lastScreenTime = millis();
 }
 
 /// @brief Checks if Button A is pressed.
@@ -45,10 +53,17 @@ bool M5StickControls::printScreen(const String& text) {
 /// @brief Prints text to the screen with a loop count.
 /// @return true if the text was printed successfully, false otherwise.
 bool M5StickControls::loopCounter() {
-    if(loopPrintCnt > PRINTCNTMAX){
-      loopPrintCnt = 0;
+    if(millis() - lastTime > updateTime){
+      lastTime = millis();
       return true;
     }
-    loopPrintCnt++;
+    return false;
+}
+
+bool M5StickControls::screenLoopCounter(){
+    if(millis() - lastScreenTime > screenUpdateTime){
+      lastScreenTime = millis();
+      return true;
+    }
     return false;
 }

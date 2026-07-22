@@ -10,6 +10,7 @@ class RobotState:
     system_data_source: str = "Robot: Simulated | Camera: Simulated"
     telemetry_x: float = 0.0
     telemetry_y: float = 0.0
+    telemetry_time_stamp: float = 0.0
     camera_x_cm: float = 0.0
     camera_y_cm: float = 0.0
     controller_left_stick_x: float = 0.0

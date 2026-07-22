@@ -25,21 +25,21 @@ class WifiUDP:
     def receive_data(self):
         if not self.rx_sock:
             print("Receive socket not initialized. Call connect() first.")
-            return None, None
+            return None, None, None
 
         try:
             data, addr = self.rx_sock.recvfrom(1024)
             decoded_data = data.decode().strip()
-            x_str, y_str = decoded_data.split(',')
-            return float(x_str), float(y_str)
+            x_str, y_str, time_stamp = decoded_data.split(',')
+            return float(x_str), float(y_str), float(time_stamp)
 
         except socket.timeout:
             print("UDP receive timed out. No data received.")
-            return None, None
+            return None, None, None
 
         except Exception as e:
             print(f"Error receiving UDP data: {e}")
-            return None, None
+            return None, None, None
 
     def send_data(self, target_velocity, target_angle):
         if self.tx_sock:

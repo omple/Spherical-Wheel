@@ -16,8 +16,7 @@ DynamixelMotor motor3(dxlBus, 3, MAX_RPM);
 
 // Global objects
 WheelKinematics wheelKinematics(WHEEL_RADIUS, MAX_RPM, motor1, motor2, motor3);
-WiFiToPC wifiToPC(WIFI_SSID, WIFI_PASSWORD, UDP_IN_PORT, UDP_OUT_PORT);
-M5StickControls m5Controls;
+WiFiToPC wifiToPC(WIFI_SSID, WIFI_PASSWORD, UDP_IN_PORT, UDP_OUT_PORT);M5StickControls m5Controls(25,200);
 
 HolyBroOpticalFlow opticalFlow(FLOW_SERIAL);
 
@@ -56,32 +55,34 @@ void loop() {
     opticalFlow.zero();
   }
 
-  opticalFlow.update();
-  wifiToPC.sendData(opticalFlow.getDistanceX(), opticalFlow.getDistanceY());
-
-  // Receive velocity and angle data from Bluetooth
-  float targetVelocity = 0.0f; 
-  float targetAngle = 0.0f;
-
   
 
-  // Check for incoming UDP data
-  wifiToPC.receiveData(targetVelocity, targetAngle);
-
-  // Set the robot's velocity and angle, and update wheel speeds accordingly
-  wheelKinematics.setRobotVelocity(targetVelocity, targetAngle);
-  float wheelOneSpeed, wheelTwoSpeed, wheelThreeSpeed;
-  wheelKinematics.getWheelSpeeds(wheelOneSpeed, wheelTwoSpeed, wheelThreeSpeed);
-
-  delay(50);
-  /*
   if(m5Controls.loopCounter()){
-    m5Controls.clearScreen();
-    m5Controls.printScreen("W1: " + String(wheelOneSpeed) + "W2: " + String(wheelTwoSpeed) + "W3: " + String(wheelThreeSpeed));
-    float kinVelocity, kinAngle;
-    wheelKinematics.getRobotVelocity(kinVelocity, kinAngle);
-    m5Controls.printScreen("Target Velocity: " + String(kinVelocity) + "\nTarget Angle: " + String(kinAngle));
-    m5Controls.printScreen("Position X: " + String(opticalFlow.getDistanceX()) + " Y: " + String(opticalFlow.getDistanceY()));
+    opticalFlow.update();
+    wifiToPC.sendData(opticalFlow.getDistanceX(), opticalFlow.getDistanceY(), millis());
+
+    // Receive velocity and angle data from Bluetooth
+    float targetVelocity = 0.0f; 
+    float targetAngle = 0.0f;
+
+    // Check for incoming UDP data
+    wifiToPC.receiveData(targetVelocity, targetAngle);
+
+    // Set the robot's velocity and angle, and update wheel speeds accordingly
+    wheelKinematics.setRobotVelocity(targetVelocity, targetAngle);
+    
+
+    
   }
-  */
+
+  if(m5Controls.screenLoopCounter()){
+    float wheelOneSpeed, wheelTwoSpeed, wheelThreeSpeed;
+    wheelKinematics.getWheelSpeeds(wheelOneSpeed, wheelTwoSpeed, wheelThreeSpeed);
+
+    m5Controls.clearScreen();
+    m5Controls.printScreen("X: " + String(opticalFlow.getDistanceX()) + "\nY: " + String(opticalFlow.getDistanceY()) + "\nTime: " + String(millis()));
+    m5Controls.printScreen("\nMotor 1: " + String(wheelOneSpeed) + "\nMotor 2: " + String(wheelTwoSpeed) + "\nMotor 3: " + String(wheelThreeSpeed));
+
+  }
+  
 }

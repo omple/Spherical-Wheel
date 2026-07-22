@@ -11,7 +11,7 @@ class WiFiToPC {
         void begin();
         String getLocalIP() const;
         bool receiveData(float& velocity, float& velocityAngle);
-        void sendData(float x, float y);
+        void sendData(float x, float y, float time_stamp);
 
     private:
         WiFiUDP udp;

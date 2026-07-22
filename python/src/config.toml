@@ -18,7 +18,7 @@ flow_camera = true
 
 [camera]
 calib = "python\\src\\mypkg\\CameraCalibration\\calibration.npz"
-camera = 1
+camera = 0
 tag_id = 20
 marker_cm = 5.0
 

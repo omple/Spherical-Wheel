@@ -15,6 +15,7 @@ WiFiToPC::WiFiToPC(String ssid, String password, unsigned int in_port, unsigned 
 void WiFiToPC::begin() {
     WiFi.mode(WIFI_AP);
     WiFi.softAP(ssid, password);
+    WiFi.setSleep(false);
     udp.begin(inPort);
 }
 
@@ -41,8 +42,8 @@ bool WiFiToPC::receiveData(float& velocity, float& velocityAngle) {
     return false;
 }
 
-void WiFiToPC::sendData(float x, float y) {
-    String dataStr = String(x) + "," + String(y);
+void WiFiToPC::sendData(float x, float y, float time_stamp) {
+    String dataStr = String(x) + "," + String(y) + "," + String(time_stamp);
     udp.beginPacket(udp.remoteIP(), outPort);
     udp.write((const uint8_t*)dataStr.c_str(), dataStr.length());
     udp.endPacket();
