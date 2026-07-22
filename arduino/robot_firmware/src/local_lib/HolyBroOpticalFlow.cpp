@@ -6,6 +6,7 @@ HolyBroOpticalFlow::HolyBroOpticalFlow(HardwareSerial& serialPort) : port(serial
 
 void HolyBroOpticalFlow::begin(unsigned long baud, uint8_t rxPin, uint8_t txPin) {
       port.begin(baud, SERIAL_8N1, rxPin, txPin);
+      lastUpdateTime = millis() / 1000.0f; // Initialize lastUpdateTime to the current time in seconds
     }
 
     bool HolyBroOpticalFlow::update() {
@@ -33,6 +34,17 @@ void HolyBroOpticalFlow::begin(unsigned long baud, uint8_t rxPin, uint8_t txPin)
 
           distanceX += dx;
           distanceY += dy;
+          
+          float currentTime = millis() / 1000.0f; // Current time in seconds
+          float deltaTime = currentTime - lastUpdateTime;
+          if (deltaTime > 0) {
+            velocityX = dx / deltaTime;
+            velocityY = dy / deltaTime;
+          } else {
+            velocityX = 0.0f;
+            velocityY = 0.0f;
+          }
+          lastUpdateTime = currentTime;
 
           return true;
         }
@@ -55,3 +67,6 @@ void HolyBroOpticalFlow::begin(unsigned long baud, uint8_t rxPin, uint8_t txPin)
     int16_t HolyBroOpticalFlow::getDy() const { return dy; }
     uint8_t HolyBroOpticalFlow::getSqual() const { return quality; }
     bool HolyBroOpticalFlow::valid() const { return quality > 0; }
+
+    float HolyBroOpticalFlow::getVelocityX() const { return velocityX; }
+    float HolyBroOpticalFlow::getVelocityY() const { return velocityY; }

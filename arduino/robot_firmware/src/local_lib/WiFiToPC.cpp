@@ -48,3 +48,4 @@ void WiFiToPC::sendData(float x, float y, float time_stamp) {
     udp.write((const uint8_t*)dataStr.c_str(), dataStr.length());
     udp.endPacket();
 }
+

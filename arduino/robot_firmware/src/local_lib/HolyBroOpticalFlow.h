@@ -18,6 +18,8 @@ public:
   bool zero();
   float getDistanceX() const;
   float getDistanceY() const;
+  float getVelocityX() const;
+  float getVelocityY() const;
 
 private:
   HardwareSerial& port;
@@ -35,6 +37,10 @@ private:
   float distanceX = 0.0f;
   float distanceY = 0.0f;
 
+  float velocityX = 0.0f;
+  float velocityY = 0.0f;
+
+  float lastUpdateTime = 0.0f;
 };
 
 #endif
