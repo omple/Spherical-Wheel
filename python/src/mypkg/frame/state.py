@@ -19,6 +19,9 @@ class RobotState:
     last_camera_data: str = "None"
     telemetry_path_x: list[float] = field(default_factory=lambda: [0.0])
     telemetry_path_y: list[float] = field(default_factory=lambda: [0.0])
+    motor1_RPM: float = 0.0
+    motor2_RPM: float = 0.0
+    motor3_RPM: float = 0.0
 
     def configure_sources(self, robot_is_real: bool, camera_is_real: bool):
         self.robot_data_source = "Real Hardware" if robot_is_real else "Simulated"

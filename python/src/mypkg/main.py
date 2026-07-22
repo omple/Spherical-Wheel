@@ -2,6 +2,8 @@ import sys
 from pathlib import Path
 import toml
 
+from data_output import DataOutput
+
 
 SRC_ROOT = Path(__file__).resolve().parents[1]
 if str(SRC_ROOT) not in sys.path:
@@ -68,6 +70,8 @@ def main():
         else None
     )
 
+    data_output = DataOutput("data.csv")
+
     cap = None
 
     if robot_is_real:
@@ -87,6 +91,7 @@ def main():
         cap=cap,
         robot_is_real=robot_is_real,
         camera_is_real=camera_is_real,
+        data_output=data_output
     )
 
     print("Starting display...")

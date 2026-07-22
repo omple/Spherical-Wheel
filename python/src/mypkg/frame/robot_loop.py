@@ -7,6 +7,10 @@ def robot_loop(curr_state):
         while True:
             with curr_state.lock:
                 if curr_state.gui_finished:
+                    if curr_state.data_output is not None:
+                        curr_state.data_output.close()
+                    if curr_state.cap is not None:
+                        curr_state.cap.release()
                     break
                 state = curr_state.state
                 connected = state.connected
@@ -62,6 +66,20 @@ def robot_loop(curr_state):
                         state.camera_x_cm = data["x_from_center_cm"] if data else 0.0
                         state.camera_y_cm = data["y_from_center_cm"] if data else 0.0
 
+                    curr_state.data_output.write_data({
+                        'time_stamp' : time.time(),
+                        'time_stamp_esp': time_stamp,
+                        'camera_x_pos': state.camera_x_cm,
+                        'camera_y_pos': state.camera_y_cm,
+                        'sensor_x_pos': x_ode,
+                        'sensor_y_pos': y_ode,
+                        'joy_x_pos': state.controller_left_stick_x,
+                        'joy_y_pos': state.controller_left_stick_y,
+                        'motor1_RPM': state.motor1_RPM,
+                        'motor2_RPM': state.motor2_RPM,
+                        'motor3_RPM': state.motor3_RPM
+                    })
+
             elif connected and not enabled:
                 with curr_state.lock:
                     state.status = "Connected but disabled"
@@ -79,3 +97,5 @@ def robot_loop(curr_state):
     finally:
         if curr_state.cap is not None:
             curr_state.cap.release()
+        if curr_state.data_output is not None:
+            curr_state.data_output.close()

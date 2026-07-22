@@ -30,13 +30,14 @@ from .windows import (
 
 
 class RobotFrame:
-    def __init__(self, controller, wifi_esp32, camera, cap, robot_is_real, camera_is_real):
+    def __init__(self, controller, wifi_esp32, camera, cap, robot_is_real, camera_is_real, data_output):
         self.controller = controller
         self.wifi_esp32 = wifi_esp32
         self.camera = camera
         self.cap = cap
         self.robot_is_real = robot_is_real
         self.camera_is_real = camera_is_real
+        self.data_output = data_output
 
         self.gui_finished = False
         self.lock = threading.Lock()

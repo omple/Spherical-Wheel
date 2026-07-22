@@ -164,6 +164,8 @@ class Camera:
 
                     # Keep raw pose too
                     'translation_m': tuple(float(value) for value in t),
+                    'x_vel_m': x_m / self.cap.get(cv2.CAP_PROP_FPS),
+                    'y_vel_m': y_m / self.cap.get(cv2.CAP_PROP_FPS),
                 }
 
                 break
