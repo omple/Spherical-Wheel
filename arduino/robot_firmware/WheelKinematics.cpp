@@ -36,7 +36,7 @@ void WheelKinematics::setRobotVelocity(float linearVelocity, float velocityAngle
 
     float M1 = 0, M2 = 0,M3 = 0;
     if(abs(linearVelocity) > 0.1){
-      if((angle < 180 && angle > 90) || (angle > -180 && angle < -135)){
+      if((angle < 180 && angle > 90) || (angle > -180 && angle < -150)){
         if(pastState != 1){
             pastState = 1;
             motor2.stop();
@@ -44,9 +44,9 @@ void WheelKinematics::setRobotVelocity(float linearVelocity, float velocityAngle
             motor2.setTorque(false);
             motor3.setTorque(true);
         }
-        M1 = linearVelocity * sin(velocityAngle) - linearVelocity * cos(velocityAngle) * tan(-7*PI/4);
-        M3 = linearVelocity * cos(velocityAngle) / cos(-7*PI/4);
-      }else if (angle < -45 && angle > -135){
+        M1 = linearVelocity * sin(velocityAngle) - linearVelocity * cos(velocityAngle) * tan(PI/6);
+        M3 = linearVelocity * cos(velocityAngle) / cos(PI/6);
+      }else if (angle < -30 && angle > -150){
         if(pastState != 2){
             pastState = 2;
             motor1.stop();
@@ -54,8 +54,8 @@ void WheelKinematics::setRobotVelocity(float linearVelocity, float velocityAngle
             motor2.setTorque(true);
             motor3.setTorque(true);
         }
-        M2 = (linearVelocity * sin(velocityAngle)- linearVelocity * cos(velocityAngle) * tan(-7*PI/4)) / (sin(-1*PI/4) - cos(-1*PI/4) * tan(-7*PI/4));
-        M3 = ( linearVelocity *sin(velocityAngle)- linearVelocity * cos(velocityAngle) * tan(-1*PI/4)) / (sin(-7*PI/4) - cos(-7*PI/4) * tan(-1*PI/4));
+        M2 = (linearVelocity * sin(velocityAngle)- linearVelocity * cos(velocityAngle) * tan(PI/6)) / (sin(-1*PI/6) - cos(-1*PI/6) * tan(PI/6));
+        M3 = ( linearVelocity *sin(velocityAngle)- linearVelocity * cos(velocityAngle) * tan(-1*PI/6)) / (sin(PI/6) - cos(PI/6) * tan(-1*PI/6));
       }else{
         if(pastState != 3){
             pastState = 3;
@@ -64,8 +64,8 @@ void WheelKinematics::setRobotVelocity(float linearVelocity, float velocityAngle
             motor2.setTorque(true);
             motor3.setTorque(false);
         }
-        M1 = linearVelocity * sin(velocityAngle) - linearVelocity * cos(velocityAngle) * tan(-1*PI/4);
-        M2 = linearVelocity * cos(velocityAngle) / cos(-1*PI/4);
+        M1 = linearVelocity * sin(velocityAngle) - linearVelocity * cos(velocityAngle) * tan(-1*PI/6);
+        M2 = linearVelocity * cos(velocityAngle) / cos(-1*PI/6);
       }
     }else{
         pastState = 0;
