@@ -30,36 +30,25 @@ def robot_loop(curr_state):
                 # poll controller
                 if curr_state.controller is not None:
                     left_stick_x, left_stick_y = curr_state.controller.get_left_stick()
+                    motor1_rpm, motor2_rpm, motor3_rpm = estimate_m1_m2_m3_rpm(left_stick_x, left_stick_y, 0.0, 29.0)
                 else:
                     left_stick_x, left_stick_y = 0.0, 0.0
+                    motor1_rpm, motor2_rpm, motor3_rpm = 0.0, 0.0, 0.0
                 # store controller info
                 with curr_state.lock:
                     state.controller_left_stick_x = left_stick_x if left_stick_x is not None else 0.0
                     state.controller_left_stick_y = left_stick_y if left_stick_y is not None else 0.0
+                    state.motor1_RPM = motor1_rpm
+                    state.motor2_RPM = motor2_rpm
+                    state.motor3_RPM = motor3_rpm
+
                 # calculate velocity and send to controller
                 if left_stick_x is not None and left_stick_y is not None:
                     velocity = (left_stick_x**2 + left_stick_y**2) ** 0.5
                     angle = atan2(left_stick_y, left_stick_x)
-                
+
                     if curr_state.robot_is_real:
                         curr_state.wifi_esp32.send_data(velocity, angle)
-
-                    raw_motor1_rpm, raw_motor2_rpm, raw_motor3_rpm = estimate_m1_m2_m3_rpm(left_stick_x, left_stick_y, 0.0)
-                    max_motor_rpm = 29.0
-                    max_raw_rpm = max(abs(raw_motor1_rpm), abs(raw_motor2_rpm), abs(raw_motor3_rpm))
-                    if max_raw_rpm > max_motor_rpm and max_raw_rpm > 0.0:
-                        scale = max_motor_rpm / max_raw_rpm
-                        motor1_rpm = raw_motor1_rpm * scale
-                        motor2_rpm = raw_motor2_rpm * scale
-                        motor3_rpm = raw_motor3_rpm * scale
-                    else:
-                        motor1_rpm = raw_motor1_rpm
-                        motor2_rpm = raw_motor2_rpm
-                        motor3_rpm = raw_motor3_rpm
-                else:
-                    motor1_rpm = 0.0
-                    motor2_rpm = 0.0
-                    motor3_rpm = 0.0
                 # read data from sensor
                 if curr_state.robot_is_real:
                     x_ode, y_ode, time_stamp = curr_state.wifi_esp32.receive_data()
@@ -87,9 +76,6 @@ def robot_loop(curr_state):
                         state.telemetry_x = x_ode
                         state.telemetry_y = y_ode
                         state.telemetry_time_stamp = esp_elapsed_ms
-                        state.motor1_RPM = motor1_rpm
-                        state.motor2_RPM = motor2_rpm
-                        state.motor3_RPM = motor3_rpm
                         state.telemetry_path_x.append(x_ode)
                         state.telemetry_path_y.append(y_ode)
 

@@ -27,14 +27,14 @@ def _read_wheel_diameter_mm_from_config() -> Optional[float]:
         r"#define\s+WHEEL_SIZE_MM\s+([0-9.]+)",
         r"#define\s+WHEEL_SIZE\s+([0-9.]+)",
         r"#define\s+WHEEL_RADIUS_MM\s+([0-9.]+)",
-        r"#define\s+WHEEL_RADIUS\s+([0-9.]+)",
+        r"#define\s+WHEEL_RADIUS\s+([0-9.]+[f]?)",
     ]
     for pattern in patterns:
         match = re.search(pattern, text, re.IGNORECASE)
         if match:
-            value = float(match.group(1))
+            value = float(match.group(1).rstrip('f'))
             if "RADIUS" in pattern.upper():
-                return value * 2.0
+                return value * 2.0 * 1000.0 if "RADIUS_MM" not in pattern.upper() else value * 2.0
             return value
     return None
 
@@ -51,40 +51,40 @@ def _resolve_wheel_diameter_mm(wheel_diameter_mm: Optional[float] = None) -> flo
 
 
 def estimate_motor_rpms(
-    linear_x_mps: float,
-    linear_y_mps: float,
-    angular_z_rad_s: float,
-    wheel_diameter_mm: Optional[float] = None,
+    linear_x_percent: float,
+    linear_y_percent: float,
+    angular_z_percent: float = 0.0,
+    max_motor_rpm: float = 29.0,
 ) -> Tuple[float, float, float]:
-    """Estimate the three wheel motor RPMs from a desired motion vector.
+    """Estimate the three wheel motor RPMs from normalized joystick inputs.
 
-    This mirrors the same inverse-kinematics structure used by the C++ wheel
-    kinematics implementation: the three wheel motors are spaced 120° apart and
-    the desired linear/rotational motion is mapped into each wheel's tangential
-    speed. Wheel size is resolved from config.h when no explicit diameter is
-    provided.
+    The inputs are expected to be normalized values in the range [-1.0, 1.0].
+    The returned wheel RPMs are scaled so the largest magnitude does not exceed
+    max_motor_rpm.
     """
-    wheel_diameter_mm = _resolve_wheel_diameter_mm(wheel_diameter_mm)
-    wheel_radius_m = (wheel_diameter_mm / 1000.0) / 2.0
-    wheel_circumference_m = 2.0 * math.pi * wheel_radius_m
-
     # Three contact points separated by 120°; this is the standard inverse
     # kinematics mapping for a three-wheel spherical drive.
-    wheel_1_speed_mps = (-math.sqrt(3.0) * linear_x_mps + linear_y_mps) / 2.0 + wheel_radius_m * angular_z_rad_s
-    wheel_2_speed_mps = (math.sqrt(3.0) * linear_x_mps + linear_y_mps) / 2.0 + wheel_radius_m * angular_z_rad_s
-    wheel_3_speed_mps = -linear_y_mps + wheel_radius_m * angular_z_rad_s
+    wheel_1_rpm = (-math.sqrt(3.0) * linear_x_percent + linear_y_percent) / 2.0 + angular_z_percent
+    wheel_2_rpm = (math.sqrt(3.0) * linear_x_percent + linear_y_percent) / 2.0 + angular_z_percent
+    wheel_3_rpm = -linear_y_percent + angular_z_percent
 
-    m1_rpm = wheel_1_speed_mps / wheel_circumference_m * 60.0
-    m2_rpm = wheel_2_speed_mps / wheel_circumference_m * 60.0
-    m3_rpm = wheel_3_speed_mps / wheel_circumference_m * 60.0
+    max_raw_rpm = max(abs(wheel_1_rpm), abs(wheel_2_rpm), abs(wheel_3_rpm))
+    if max_raw_rpm > 0.0:
+        scale = max_motor_rpm / max_raw_rpm
+    else:
+        scale = 0.0
+
+    m1_rpm = wheel_1_rpm * scale
+    m2_rpm = wheel_2_rpm * scale
+    m3_rpm = wheel_3_rpm * scale
     return m1_rpm, m2_rpm, m3_rpm
 
 
 def estimate_m1_m2_m3_rpm(
-    linear_x_mps: float,
-    linear_y_mps: float,
-    angular_z_rad_s: float,
-    wheel_diameter_mm: Optional[float] = None,
+    linear_x_percent: float,
+    linear_y_percent: float,
+    angular_z_percent: float = 0.0,
+    max_motor_rpm: float = 29.0,
 ) -> Tuple[float, float, float]:
     """Convenience wrapper that returns (m1_rpm, m2_rpm, m3_rpm)."""
-    return estimate_motor_rpms(linear_x_mps, linear_y_mps, angular_z_rad_s, wheel_diameter_mm)
+    return estimate_motor_rpms(linear_x_percent, linear_y_percent, angular_z_percent, max_motor_rpm)
