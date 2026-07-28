@@ -1,8 +1,15 @@
 from math import atan2
 import time
 
+try:
+    from ..WheelKinematicEstimator import estimate_m1_m2_m3_rpm
+except ImportError:
+    from WheelKinematicEstimator import estimate_m1_m2_m3_rpm
+
 
 def robot_loop(curr_state):
+    host_time_base_ms = None
+    esp_time_base_ms = None
     try:
         while True:
             with curr_state.lock:
@@ -17,6 +24,9 @@ def robot_loop(curr_state):
                 enabled = state.enabled
 
             if connected and enabled:
+                if host_time_base_ms is None:
+                    host_time_base_ms = time.perf_counter() * 1000.0
+
                 # poll controller
                 if curr_state.controller is not None:
                     left_stick_x, left_stick_y = curr_state.controller.get_left_stick()
@@ -33,11 +43,42 @@ def robot_loop(curr_state):
                 
                     if curr_state.robot_is_real:
                         curr_state.wifi_esp32.send_data(velocity, angle)
+
+                    raw_motor1_rpm, raw_motor2_rpm, raw_motor3_rpm = estimate_m1_m2_m3_rpm(left_stick_x, left_stick_y, 0.0)
+                    max_motor_rpm = 29.0
+                    max_raw_rpm = max(abs(raw_motor1_rpm), abs(raw_motor2_rpm), abs(raw_motor3_rpm))
+                    if max_raw_rpm > max_motor_rpm and max_raw_rpm > 0.0:
+                        scale = max_motor_rpm / max_raw_rpm
+                        motor1_rpm = raw_motor1_rpm * scale
+                        motor2_rpm = raw_motor2_rpm * scale
+                        motor3_rpm = raw_motor3_rpm * scale
+                    else:
+                        motor1_rpm = raw_motor1_rpm
+                        motor2_rpm = raw_motor2_rpm
+                        motor3_rpm = raw_motor3_rpm
+                else:
+                    motor1_rpm = 0.0
+                    motor2_rpm = 0.0
+                    motor3_rpm = 0.0
                 # read data from sensor
                 if curr_state.robot_is_real:
                     x_ode, y_ode, time_stamp = curr_state.wifi_esp32.receive_data()
                 else:
                     x_ode, y_ode, time_stamp = 0.0, 0.0, 0.0
+
+                if esp_time_base_ms is None and time_stamp is not None:
+                    esp_time_base_ms = time_stamp
+
+                host_elapsed_ms = (
+                    time.perf_counter() * 1000.0 - host_time_base_ms
+                    if host_time_base_ms is not None
+                    else 0.0
+                )
+                esp_elapsed_ms = (
+                    time_stamp - esp_time_base_ms
+                    if time_stamp is not None and esp_time_base_ms is not None
+                    else 0.0
+                )
 
                 with curr_state.lock:
                     if x_ode is not None and y_ode is not None:
@@ -45,7 +86,10 @@ def robot_loop(curr_state):
                         y_ode = y_ode / 10000
                         state.telemetry_x = x_ode
                         state.telemetry_y = y_ode
-                        state.telemetry_time_stamp = time_stamp
+                        state.telemetry_time_stamp = esp_elapsed_ms
+                        state.motor1_RPM = motor1_rpm
+                        state.motor2_RPM = motor2_rpm
+                        state.motor3_RPM = motor3_rpm
                         state.telemetry_path_x.append(x_ode)
                         state.telemetry_path_y.append(y_ode)
 
@@ -67,8 +111,8 @@ def robot_loop(curr_state):
                         state.camera_y_cm = data["y_from_center_cm"] if data else 0.0
 
                     curr_state.data_output.write_data({
-                        'time_stamp' : time.time(),
-                        'time_stamp_esp': time_stamp,
+                        'time_stamp' : host_elapsed_ms,
+                        'time_stamp_esp': esp_elapsed_ms,
                         'camera_x_pos': state.camera_x_cm,
                         'camera_y_pos': state.camera_y_cm,
                         'sensor_x_pos': x_ode,
@@ -85,12 +129,18 @@ def robot_loop(curr_state):
                     state.status = "Connected but disabled"
                     state.controller_left_stick_x = 0.0
                     state.controller_left_stick_y = 0.0
+                    state.motor1_RPM = 0.0
+                    state.motor2_RPM = 0.0
+                    state.motor3_RPM = 0.0
 
             else:
                 with curr_state.lock:
                     state.status = "Not connected"
                     state.controller_left_stick_x = 0.0
                     state.controller_left_stick_y = 0.0
+                    state.motor1_RPM = 0.0
+                    state.motor2_RPM = 0.0
+                    state.motor3_RPM = 0.0
 
             time.sleep(0.005)
 
