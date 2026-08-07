@@ -51,12 +51,6 @@ void setup() {
 
 void loop() {
   // Put your main code here, to run repeatedly:
-  if(m5Controls.isButtonAPressed()){
-    opticalFlow.zero();
-  }
-
-  
-
   if(m5Controls.loopCounter()){
     opticalFlow.update();
     wifiToPC.sendData(opticalFlow.getDistanceX(), opticalFlow.getDistanceY(), millis());
@@ -64,9 +58,14 @@ void loop() {
     // Receive velocity and angle data from Bluetooth
     float targetVelocity = 0.0f; 
     float targetAngle = 0.0f;
+    bool zeroRequested = false;
 
     // Check for incoming UDP data
-    wifiToPC.receiveData(targetVelocity, targetAngle);
+    wifiToPC.receiveData(targetVelocity, targetAngle, zeroRequested);
+
+    if (zeroRequested) {
+      opticalFlow.zero();
+    }
 
     // Set the robot's velocity and angle, and update wheel speeds accordingly
     wheelKinematics.setRobotVelocity(targetVelocity, targetAngle);
@@ -80,7 +79,11 @@ void loop() {
     wheelKinematics.getWheelSpeeds(wheelOneSpeed, wheelTwoSpeed, wheelThreeSpeed);
 
     m5Controls.clearScreen();
-    m5Controls.printScreen("X: " + String(opticalFlow.getDistanceX()) + "\nY: " + String(opticalFlow.getDistanceY()) + "\nTime: " + String(millis()));
+    if (opticalFlow.isZeroing()) {
+      m5Controls.printScreen("Zeroing...\nMeasuring drift for 3 sec");
+    } else {
+      m5Controls.printScreen("X: " + String(opticalFlow.getDistanceX()) + "\nY: " + String(opticalFlow.getDistanceY()) + "\nTime: " + String(millis()));
+    }
     m5Controls.printScreen("\nMotor 1: " + String(wheelOneSpeed) + "\nMotor 2: " + String(wheelTwoSpeed) + "\nMotor 3: " + String(wheelThreeSpeed));
 
   }

@@ -17,6 +17,10 @@ class RobotState:
     controller_left_stick_y: float = 0.0
     status: str = "Idle"
     last_camera_data: str = "None"
+    telemetry_raw_x: float = 0.0
+    telemetry_raw_y: float = 0.0
+    telemetry_zero_offset_x: float = 0.0
+    telemetry_zero_offset_y: float = 0.0
     telemetry_path_x: list[float] = field(default_factory=lambda: [0.0])
     telemetry_path_y: list[float] = field(default_factory=lambda: [0.0])
     motor1_RPM: float = 0.0

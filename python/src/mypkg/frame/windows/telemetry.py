@@ -5,6 +5,10 @@ def initialize_telemetry_window(display):
     display.state.telemetry_x = 0.0
     display.state.telemetry_y = 0.0
     display.state.status = "Idle"
+    display.state.telemetry_raw_x = 0.0
+    display.state.telemetry_raw_y = 0.0
+    display.state.telemetry_zero_offset_x = 0.0
+    display.state.telemetry_zero_offset_y = 0.0
     display.state.telemetry_path_x = [display.state.telemetry_x]
     display.state.telemetry_path_y = [display.state.telemetry_y]
 

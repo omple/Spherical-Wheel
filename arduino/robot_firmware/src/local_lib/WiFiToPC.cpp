@@ -23,7 +23,8 @@ String WiFiToPC::getLocalIP() const {
     return WiFi.softAPIP().toString();
 }
 
-bool WiFiToPC::receiveData(float& velocity, float& velocityAngle) {
+bool WiFiToPC::receiveData(float& velocity, float& velocityAngle, bool& zeroRequested) {
+    zeroRequested = false;
     int packetSize = udp.parsePacket();
     if (packetSize) {
         char incomingPacket[packetSize + 1];
@@ -31,6 +32,13 @@ bool WiFiToPC::receiveData(float& velocity, float& velocityAngle) {
         if (len > 0) {
             incomingPacket[len] = '\0';
             String dataStr(incomingPacket);
+            dataStr.trim();
+
+            if (dataStr == "ZERO") {
+                zeroRequested = true;
+                return false;
+            }
+
             int commaIndex = dataStr.indexOf(',');
             if (commaIndex > 0) {
                 velocity = dataStr.substring(0, commaIndex).toFloat();

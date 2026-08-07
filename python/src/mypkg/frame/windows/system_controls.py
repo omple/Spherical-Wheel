@@ -7,7 +7,7 @@ def initialize_system_controls_window(display):
 
 
 def build_system_controls_window(display):
-    with dpg.window(label="System Controls", pos=(20, 40), width=300, height=250):
+    with dpg.window(label="System Controls", pos=(20, 40), width=300, height=290):
         dpg.add_text(f"Connected: {display.state.connected}", tag="connected_text")
         dpg.add_text(f"Enabled: {display.state.enabled}", tag="enabled_text")
         dpg.add_text(f"System Source: {display.state.system_data_source}", tag="system_source_text")
@@ -17,6 +17,7 @@ def build_system_controls_window(display):
         dpg.add_button(label="Start", tag="start_button", callback=display.connect_callback)
         dpg.add_button(label="Disable", tag="disable_button", callback=display.disable_callback)
         dpg.add_button(label="Quit", tag="quit_button", callback=display.quit_callback)
+        dpg.add_button(label="Zero Sensor/Position", tag="zero_button", callback=display.zero_callback)
 
 
 def update_system_controls_window(display):

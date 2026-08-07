@@ -71,13 +71,17 @@ def robot_loop(curr_state):
 
                 with curr_state.lock:
                     if x_ode is not None and y_ode is not None:
-                        x_ode = x_ode / 10000
-                        y_ode = y_ode / 10000
-                        state.telemetry_x = x_ode
-                        state.telemetry_y = y_ode
+                        x_ode = x_ode / 10000 * 24.2
+                        y_ode = y_ode / 10000 * 24.2
+                        state.telemetry_raw_x = x_ode
+                        state.telemetry_raw_y = y_ode
+                        x_relative = x_ode - state.telemetry_zero_offset_x
+                        y_relative = y_ode - state.telemetry_zero_offset_y
+                        state.telemetry_x = x_relative
+                        state.telemetry_y = y_relative
                         state.telemetry_time_stamp = esp_elapsed_ms
-                        state.telemetry_path_x.append(x_ode)
-                        state.telemetry_path_y.append(y_ode)
+                        state.telemetry_path_x.append(x_relative)
+                        state.telemetry_path_y.append(y_relative)
 
                         if len(state.telemetry_path_x) > 500:
                             state.telemetry_path_x.pop(0)
@@ -101,8 +105,8 @@ def robot_loop(curr_state):
                         'time_stamp_esp': esp_elapsed_ms,
                         'camera_x_pos': state.camera_x_cm,
                         'camera_y_pos': state.camera_y_cm,
-                        'sensor_x_pos': x_ode,
-                        'sensor_y_pos': y_ode,
+                        'sensor_x_pos': state.telemetry_x,
+                        'sensor_y_pos': state.telemetry_y,
                         'joy_x_pos': state.controller_left_stick_x,
                         'joy_y_pos': state.controller_left_stick_y,
                         'motor1_RPM': state.motor1_RPM,

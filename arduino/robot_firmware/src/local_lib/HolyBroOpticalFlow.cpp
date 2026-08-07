@@ -32,14 +32,51 @@ void HolyBroOpticalFlow::begin(unsigned long baud, uint8_t rxPin, uint8_t txPin)
           dy = (int16_t)((buf[4] << 8) | buf[5]);
           quality = buf[7];
 
-          distanceX += dx;
-          distanceY += dy;
-          
           float currentTime = millis() / 1000.0f; // Current time in seconds
+
+          if (zeroing) {
+            if (zeroingSamples == 0) {
+              zeroingStartTime = currentTime;
+            }
+
+            zeroingAccumX += dx;
+            zeroingAccumY += dy;
+            zeroingSamples++;
+
+            float elapsedTime = currentTime - zeroingStartTime;
+            if (elapsedTime >= 3.0f) {
+              if (zeroingSamples > 0) {
+                driftOffsetX = zeroingAccumX / (float)zeroingSamples;
+                driftOffsetY = zeroingAccumY / (float)zeroingSamples;
+              } else {
+                driftOffsetX = 0.0f;
+                driftOffsetY = 0.0f;
+              }
+
+              zeroing = false;
+              zeroingAccumX = 0.0f;
+              zeroingAccumY = 0.0f;
+              zeroingSamples = 0;
+              distanceX = 0.0f;
+              distanceY = 0.0f;
+              velocityX = 0.0f;
+              velocityY = 0.0f;
+              lastUpdateTime = currentTime;
+            }
+
+            return true;
+          }
+
+          float correctedDx = dx - driftOffsetX;
+          float correctedDy = dy - driftOffsetY;
+
+          distanceX += correctedDx;
+          distanceY += correctedDy;
+          
           float deltaTime = currentTime - lastUpdateTime;
           if (deltaTime > 0) {
-            velocityX = dx / deltaTime;
-            velocityY = dy / deltaTime;
+            velocityX = correctedDx / deltaTime;
+            velocityY = correctedDy / deltaTime;
           } else {
             velocityX = 0.0f;
             velocityY = 0.0f;
@@ -56,10 +93,22 @@ void HolyBroOpticalFlow::begin(unsigned long baud, uint8_t rxPin, uint8_t txPin)
       dx = 0;
       dy = 0;
       quality = 0;
-      distanceX = 0;
-      distanceY = 0;
+      distanceX = 0.0f;
+      distanceY = 0.0f;
+      velocityX = 0.0f;
+      velocityY = 0.0f;
+      driftOffsetX = 0.0f;
+      driftOffsetY = 0.0f;
+      zeroing = true;
+      zeroingAccumX = 0.0f;
+      zeroingAccumY = 0.0f;
+      zeroingSamples = 0;
+      zeroingStartTime = millis() / 1000.0f;
+      lastUpdateTime = zeroingStartTime;
       return true;
     }
+
+    bool HolyBroOpticalFlow::isZeroing() const { return zeroing; }
 
     float HolyBroOpticalFlow::getDistanceX() const { return distanceX; }
     float HolyBroOpticalFlow::getDistanceY() const { return distanceY; }

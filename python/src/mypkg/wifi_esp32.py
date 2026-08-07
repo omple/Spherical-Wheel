@@ -49,6 +49,13 @@ class WifiUDP:
             except Exception as e:
                 print(f"Error sending UDP data: {e}")
 
+    def send_command(self, command):
+        if self.tx_sock:
+            try:
+                self.tx_sock.sendto(command.encode(), (self.esp32_ip, self.out_port))
+            except Exception as e:
+                print(f"Error sending UDP command: {e}")
+
     def disconnect(self):
         if self.rx_sock:
             self.rx_sock.close()

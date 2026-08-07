@@ -57,6 +57,17 @@ class RobotFrame:
             self.state.controller_left_stick_y = 0.0
             self.state.status = "Disabled"
 
+    def zero_callback(self):
+        with self.lock:
+            self.state.telemetry_zero_offset_x = self.state.telemetry_raw_x
+            self.state.telemetry_zero_offset_y = self.state.telemetry_raw_y
+            self.state.telemetry_x = 0.0
+            self.state.telemetry_y = 0.0
+            self.state.telemetry_time_stamp = 0.0
+            self.state.telemetry_path_x = [0.0]
+            self.state.telemetry_path_y = [0.0]
+            self.state.status = "Client zero set"
+
     def quit_callback(self):
         with self.lock:
             self.state.enabled = False

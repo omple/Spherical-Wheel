@@ -16,6 +16,7 @@ public:
   uint8_t getSqual() const;
   bool valid() const;
   bool zero();
+  bool isZeroing() const;
   float getDistanceX() const;
   float getDistanceY() const;
   float getVelocityX() const;
@@ -41,6 +42,13 @@ private:
   float velocityY = 0.0f;
 
   float lastUpdateTime = 0.0f;
+  bool zeroing = false;
+  float zeroingStartTime = 0.0f;
+  float zeroingAccumX = 0.0f;
+  float zeroingAccumY = 0.0f;
+  unsigned long zeroingSamples = 0;
+  float driftOffsetX = 0.0f;
+  float driftOffsetY = 0.0f;
 };
 
 #endif

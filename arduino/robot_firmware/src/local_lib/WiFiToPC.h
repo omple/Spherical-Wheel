@@ -10,7 +10,7 @@ class WiFiToPC {
         WiFiToPC(String ssid, String password, unsigned int in_port, unsigned int out_port);
         void begin();
         String getLocalIP() const;
-        bool receiveData(float& velocity, float& velocityAngle);
+        bool receiveData(float& velocity, float& velocityAngle, bool& zeroRequested);
         void sendData(float x, float y, float time_stamp);
 
     private:
