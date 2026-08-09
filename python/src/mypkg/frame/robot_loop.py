@@ -71,8 +71,8 @@ def robot_loop(curr_state):
 
                 with curr_state.lock:
                     if x_ode is not None and y_ode is not None:
-                        x_ode = x_ode / 10000 * 24.2 * 0.1521 * 0.39216
-                        y_ode = y_ode / 10000 * 24.2 * 0.1521 * 0.39216
+                        x_ode = x_ode / 10000 * 24.2 * 0.1521 * 0.39216 * 0.7898894
+                        y_ode = y_ode / 10000 * 24.2 * 0.1521 * 0.39216 * 0.7898894
                         state.telemetry_raw_x = x_ode
                         state.telemetry_raw_y = y_ode
                         x_relative = x_ode - state.telemetry_zero_offset_x
