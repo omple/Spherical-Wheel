@@ -17,6 +17,9 @@ void WiFiToPC::begin() {
     WiFi.softAP(ssid, password);
     WiFi.setSleep(false);
     udp.begin(inPort);
+    hasClient = false;
+    clientPort = 0;
+    lastTelemetrySendMs = 0;
 }
 
 String WiFiToPC::getLocalIP() const {
@@ -25,35 +28,58 @@ String WiFiToPC::getLocalIP() const {
 
 bool WiFiToPC::receiveData(float& velocity, float& velocityAngle, bool& zeroRequested) {
     zeroRequested = false;
-    int packetSize = udp.parsePacket();
-    if (packetSize) {
+    bool receivedCommand = false;
+
+    while (true) {
+        int packetSize = udp.parsePacket();
+        if (!packetSize) {
+            break;
+        }
+
+        clientIP = udp.remoteIP();
+        clientPort = udp.remotePort();
+        hasClient = true;
+
         char incomingPacket[packetSize + 1];
         int len = udp.read(incomingPacket, packetSize);
-        if (len > 0) {
-            incomingPacket[len] = '\0';
-            String dataStr(incomingPacket);
-            dataStr.trim();
+        if (len <= 0) {
+            continue;
+        }
 
-            if (dataStr == "ZERO") {
-                zeroRequested = true;
-                return false;
-            }
+        incomingPacket[len] = '\0';
+        String dataStr(incomingPacket);
+        dataStr.trim();
 
-            int commaIndex = dataStr.indexOf(',');
-            if (commaIndex > 0) {
-                velocity = dataStr.substring(0, commaIndex).toFloat();
-                velocityAngle = dataStr.substring(commaIndex + 1).toFloat();
-                return true;
-            }
+        if (dataStr == "ZERO") {
+            zeroRequested = true;
+            continue;
+        }
+
+        int commaIndex = dataStr.indexOf(',');
+        if (commaIndex > 0) {
+            velocity = dataStr.substring(0, commaIndex).toFloat();
+            velocityAngle = dataStr.substring(commaIndex + 1).toFloat();
+            receivedCommand = true;
         }
     }
-    return false;
+
+    return receivedCommand;
 }
 
 void WiFiToPC::sendData(float x, float y, float time_stamp) {
+    if (!hasClient) {
+        return;
+    }
+
+    unsigned long now = millis();
+    if (now - lastTelemetrySendMs < telemetrySendIntervalMs) {
+        return;
+    }
+
     String dataStr = String(x) + "," + String(y) + "," + String(time_stamp);
-    udp.beginPacket(udp.remoteIP(), outPort);
+    udp.beginPacket(clientIP, clientPort);
     udp.write((const uint8_t*)dataStr.c_str(), dataStr.length());
     udp.endPacket();
+    lastTelemetrySendMs = now;
 }
 

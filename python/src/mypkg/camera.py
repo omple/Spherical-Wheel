@@ -23,6 +23,30 @@ class Camera:
 
         return mtx, dist
 
+    @staticmethod
+    def resolve_calibration_path(calibration_path=None):
+        candidates = []
+
+        if calibration_path:
+            explicit_path = Path(calibration_path)
+            candidates.append(explicit_path)
+            if not explicit_path.is_absolute():
+                candidates.append(Path.cwd() / explicit_path)
+                candidates.append(Path.cwd().parent / explicit_path)
+                candidates.append(Path.cwd().parent.parent / explicit_path)
+
+        package_dir = Path(__file__).resolve().parent
+        candidates.append(package_dir / "CameraCalibration" / "calibration.npz")
+        candidates.append(package_dir.parent / "CameraCalibration" / "calibration.npz")
+
+        for candidate in candidates:
+            if candidate.exists():
+                return candidate
+
+        raise FileNotFoundError(
+            f"Could not locate calibration file. Tried: {', '.join(str(path) for path in candidates)}"
+        )
+
     def __init__(self, calibration_path=None, camera_index=None, tag_id=None, marker_cm=None):
         # dictionary selection, adjust as needed
         self.aruco_dict = cv2.aruco.getPredefinedDictionary(cv2.aruco.DICT_5X5_250)
@@ -39,7 +63,7 @@ class Camera:
         self.marker_length_m = marker_cm_val / 100.0
 
         try:
-            calib_path = Path(__file__).resolve().parent / "CameraCalibration" / "calibration.npz"
+            calib_path = self.resolve_calibration_path(calibration_path)
             self.camera_matrix, self.dist_coeffs = self.load_calibration(calib_path)
         except Exception as e:
             print('Failed to load calibration:', e)

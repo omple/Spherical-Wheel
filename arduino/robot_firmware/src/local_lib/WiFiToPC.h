@@ -19,6 +19,11 @@ class WiFiToPC {
         String password;
         const unsigned int inPort; // Local port to listen on
         const unsigned int outPort; // Local port to send from
+        IPAddress clientIP;
+        uint16_t clientPort = 0;
+        bool hasClient = false;
+        unsigned long lastTelemetrySendMs = 0;
+        const unsigned long telemetrySendIntervalMs = 20;
 };
 
 #endif
