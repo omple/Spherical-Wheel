@@ -97,6 +97,10 @@ class Camera:
             print('Failed to open camera')
             sys.exit(1)
 
+        self.cap.set(cv2.CAP_PROP_FOURCC, cv2.VideoWriter_fourcc('M', 'J', 'P', 'G'))
+        self.cap.set(cv2.CAP_PROP_FRAME_WIDTH, 640)
+        self.cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 480)
+
         return self.cap
 
     def read_frame(self, cap):
@@ -110,10 +114,16 @@ class Camera:
         gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
         corners, ids, _ = self.detector.detectMarkers(gray)
 
-        detection = 0
+        detection = None
 
         if ids is not None:
-            rvecs, tvecs, _ = self.estimate_pose_single_markers(corners, self.marker_length_m, self.camera_matrix, self.dist_coeffs)
+            rvecs, tvecs, _ = self.estimate_pose_single_markers(
+                corners,
+                self.marker_length_m,
+                self.camera_matrix,
+                self.dist_coeffs
+            )
+
             for i, marker_id in enumerate(ids.flatten()):
                 if int(marker_id) != self.selected_tag_id:
                     continue
@@ -121,21 +131,42 @@ class Camera:
                 c = corners[i]
                 if c is None:
                     continue
-                c = np.array(c).reshape(-1, 2)
+
+                c = np.array(c, dtype=np.float32).reshape(4, 2)
                 u, v = c.mean(axis=0)
 
                 t = tvecs[i].reshape(3)
-                z = t[2]
-                dx_m = (u - self.cx) * z / self.fx
-                dy_m = (v - self.cy) * z / self.fy
+                z_m = float(t[2])
+
+                # Pixel offset of tag center from optical center
+                du = float(u - self.cx)
+                dv = float(v - self.cy)
+
+                # Parallel-plane assumption:
+                # convert image displacement into real-world displacement at depth z_m
+                x_m = (du * z_m) / self.fx
+                y_m = (dv * z_m) / self.fy
 
                 detection = {
-                        'marker_id': int(marker_id),
-                        'center_px': (float(u), float(v)),
-                        'translation_m': tuple(float(value) for value in t),
-                        'distance_cm': float(np.linalg.norm(t) * 100.0),
-                        'offset_cm': (float(dx_m * 100.0), float(dy_m * 100.0)),
-                    }
+                    'marker_id': int(marker_id),
+                    'center_px': (float(u), float(v)),
+                    'pixel_offset_from_center': (du, dv),
+
+                    # Forward distance camera -> tag
+                    'z_cm': z_m * 100.0,
+
+                    # Real-world offset from camera optical axis at that depth
+                    'x_from_center_cm': x_m * 100.0,
+                    'y_from_center_cm': y_m * 100.0,
+
+                    # Optional straight-line distance to tag center
+                    'distance_cm': float(np.sqrt(x_m**2 + y_m**2 + z_m**2) * 100.0),
+
+                    # Keep raw pose too
+                    'translation_m': tuple(float(value) for value in t),
+                }
+
+                break
 
         return detection
 

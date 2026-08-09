@@ -1,11 +1,24 @@
-from math import atan2
+import sys
 from pathlib import Path
 import toml
 
-from controller import Controller
-from wifi_esp32 import WifiUDP
-from camera import Camera
-from UI import RobotDisplay
+from data_output import DataOutput
+
+
+SRC_ROOT = Path(__file__).resolve().parents[1]
+if str(SRC_ROOT) not in sys.path:
+    sys.path.insert(0, str(SRC_ROOT))
+
+try:
+    from mypkg.controller import Controller
+    from mypkg.wifi_esp32 import WifiUDP
+    from mypkg.camera import Camera
+    from mypkg.frame.robot_frame import RobotFrame
+except ImportError:
+    from controller import Controller
+    from wifi_esp32 import WifiUDP
+    from camera import Camera
+    from frame.robot_frame import RobotFrame
 
 
 def load_config():
@@ -16,10 +29,16 @@ def load_config():
 
 def connect_all(controller, wifi_esp32):
     if not controller.connect(timeout=8):
-        raise TimeoutError("Controller did not connect")
+        print("Controller did not connect")
+        controller = None
+    else:
+        print("Controller connected sucessfully")
 
     if not wifi_esp32.connect():
+        print("WiFi ESP32 did not connect")
         raise TimeoutError("WiFi ESP32 did not connect")
+    else:
+        print("WiFi ESP32 connected sucessfully")
 
 
 def main():
@@ -33,9 +52,9 @@ def main():
     wifi_esp32 = WifiUDP(
         ssid=config["wifi"]["ssid"],
         password=config["wifi"]["password"],
-        port=config["wifi"]["udp_port"],
+        in_port=config["wifi"]["udp_in_port"],
+        out_port=config["wifi"]["udp_out_port"],
     )
-
 
     robot_is_real = not config["robot"].get("no_robot", True)
     camera_is_real = config["robot"].get("has_camera", False)
@@ -51,9 +70,9 @@ def main():
         else None
     )
 
-    cap = None
+    data_output = DataOutput("data.csv")
 
-    print("Starting Robot Control Panel...")
+    cap = None
 
     if robot_is_real:
         print("Real robot mode enabled. Establishing hardware connections.")
@@ -65,51 +84,18 @@ def main():
         print("Camera mode enabled. Initializing camera.")
         cap = camera.start_camera()
 
+    robot_frame = RobotFrame(
+        controller=controller,
+        wifi_esp32=wifi_esp32,
+        camera=camera,
+        cap=cap,
+        robot_is_real=robot_is_real,
+        camera_is_real=camera_is_real,
+        data_output=data_output
+    )
+
     print("Starting display...")
-
-    print("Entering main loop. Press Ctrl+C to exit.")
-
-    try:
-        while True:
-            x_pos, y_pos = controller.get_left_stick()
-
-            if x_pos is not None and y_pos is not None:
-                print(f"Left Stick Position: x={x_pos:.2f}, y={y_pos:.2f}")
-
-                velocity = (x_pos**2 + y_pos**2) ** 0.5
-                angle = atan2(y_pos, x_pos)
-
-                if robot_is_real:
-                    wifi_esp32.send_data(velocity, angle)
-                else:
-                    print(f"Simulated Send to ESP32: velocity={velocity:.2f}, angle={angle:.2f}")
-
-            if robot_is_real:
-                x_ode, y_ode = wifi_esp32.receive_data()
-            else:
-                x_ode, y_ode = 0.0, 0.0
-
-            if x_ode is not None and y_ode is not None:
-                print(f"Received from ESP32: x={x_ode:.2f} cm, y={y_ode:.2f} cm")
-
-            if camera_is_real and camera is not None:
-                if cap is None or not cap.isOpened():
-                    cap = camera.start_camera()
-                    print("Camera re-initialized.")
-
-                camera_frame = camera.read_frame(cap)
-                data = camera.process_frame(camera_frame)
-
-                if data:
-                    print(f"Camera Data: {data}")
-                else:
-                    print("No camera data available.")
-
-    except KeyboardInterrupt:
-        print("\nShutting down...")
-    finally:
-        if cap is not None:
-            cap.release()
+    robot_frame.run()
 
 
 if __name__ == "__main__":

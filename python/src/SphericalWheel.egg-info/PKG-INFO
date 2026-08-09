@@ -2,6 +2,7 @@ Metadata-Version: 2.4
 Name: SphericalWheel
 Version: 0.1.0
 Author-email: Austin L <alika@purdue.edu>
+License-Expression: MIT
 Requires-Python: >=3.10
 Description-Content-Type: text/markdown
 Requires-Dist: toml
@@ -11,3 +12,9 @@ Requires-Dist: numpy
 Requires-Dist: opencv-python
 Requires-Dist: dearpygui
 Requires-Dist: imgui-bundle
+
+# Spherical Wheel Python Package
+
+This directory contains the laptop-side Python package for the Spherical Wheel project.
+
+The main entry point is `src/mypkg/main.py`.

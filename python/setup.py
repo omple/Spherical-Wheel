@@ -1,4 +1,4 @@
-from setuptools import setup, Extension
+from setuptools import Extension, find_namespace_packages, setup
 
 ext_modules = [
     Extension(
@@ -18,6 +18,6 @@ ext_modules = [
 
 setup(
     package_dir={"": "src"},
-    packages=["mypkg", "mypkg.UI", "mypkg.UI.windows"],
+    packages=find_namespace_packages(where="src", include=["mypkg*"]),
     ext_modules=ext_modules,
 )
