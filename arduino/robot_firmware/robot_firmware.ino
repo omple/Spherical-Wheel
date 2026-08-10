@@ -20,6 +20,12 @@ WiFiToPC wifiToPC(WIFI_SSID, WIFI_PASSWORD, UDP_IN_PORT, UDP_OUT_PORT);M5StickCo
 
 HolyBroOpticalFlow opticalFlow(FLOW_SERIAL);
 
+float targetVelocity = 0.0f;
+float targetAngle = 0.0f;
+bool zeroRequested = false;
+const unsigned long updateIntervalMs = 20;
+unsigned long nextUpdateMs = 0;
+
 void setup() {
   // Put your setup code here, to run once.
   m5Controls.init();
@@ -47,31 +53,40 @@ void setup() {
   m5Controls.clearScreen();
   wifiToPC.begin();
   Serial.begin(9600);
+  nextUpdateMs = millis() + updateIntervalMs;
 }
 
 void loop() {
   // Put your main code here, to run repeatedly:
-  if(m5Controls.loopCounter()){
+  unsigned long now = millis();
+
+  if ((long)(now - nextUpdateMs) >= 0) {
     opticalFlow.update();
-    wifiToPC.sendData(opticalFlow.getDistanceX(), opticalFlow.getDistanceY(), millis());
+    wifiToPC.sendData(opticalFlow.getDistanceX(), opticalFlow.getDistanceY(), now);
 
-    // Receive velocity and angle data from Bluetooth
-    float targetVelocity = 0.0f; 
-    float targetAngle = 0.0f;
-    bool zeroRequested = false;
-
-    // Check for incoming UDP data
+    // Receive the latest motor command and keep the previous values if no packet arrives.
     wifiToPC.receiveData(targetVelocity, targetAngle, zeroRequested);
 
     if (zeroRequested) {
       opticalFlow.zero();
+      zeroRequested = false;
     }
 
-    // Set the robot's velocity and angle, and update wheel speeds accordingly
-    wheelKinematics.setRobotVelocity(targetVelocity, targetAngle);
-    
+    // Apply the current motor command separately from the sensor telemetry update.
+    if(!isnan(targetVelocity) && !isnan(targetAngle)) {
+      wheelKinematics.setRobotVelocity(targetVelocity, targetAngle);
+    }
 
-    
+    nextUpdateMs += updateIntervalMs;
+    if ((long)(now - nextUpdateMs) >= 0) {
+      // The loop ran too long, so skip missed ticks and resync to the next slot.
+      nextUpdateMs = now + updateIntervalMs;
+    }
+  }
+
+  now = millis();
+  if ((long)(nextUpdateMs - now) > 0) {
+    delay(nextUpdateMs - now);
   }
 
   if(m5Controls.screenLoopCounter()){

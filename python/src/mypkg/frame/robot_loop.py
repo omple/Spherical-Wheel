@@ -10,6 +10,8 @@ except ImportError:
 def robot_loop(curr_state):
     host_time_base_ms = None
     esp_time_base_ms = None
+    target_period_seconds = 1.0 / 50.0
+    next_tick_time = time.perf_counter()
     try:
         while True:
             with curr_state.lock:
@@ -132,7 +134,13 @@ def robot_loop(curr_state):
                     state.motor2_RPM = 0.0
                     state.motor3_RPM = 0.0
 
-            time.sleep(0.005)
+            next_tick_time += target_period_seconds
+            sleep_time = next_tick_time - time.perf_counter()
+            if sleep_time > 0:
+                time.sleep(sleep_time)
+            else:
+                # We overran the budget, so resync instead of accumulating drift.
+                next_tick_time = time.perf_counter()
 
     finally:
         if curr_state.cap is not None:
