@@ -9,10 +9,10 @@ class WifiUDP:
         self.out_port = out_port
         self.rx_sock = None
         self.tx_sock = None
-        self.esp32_ip = "192.168.4.1"   # ESP32 remote IP
+        self.esp32_ip = "192.168.4.1"   # UNO R4 WiFi AP IP
         self._latest_command = (0.0, 0.0)
         self._last_command_send_time = 0.0
-        self._command_send_interval = 0.03
+        self._command_send_interval = 0.02  # ~50 Hz command rate to match the Arduino loop
 
     def connect(self):
         self.rx_sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
@@ -22,7 +22,7 @@ class WifiUDP:
 
         self.tx_sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
         self.tx_sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-        self.tx_sock.bind(("0.0.0.0", self.out_port))
+        self.tx_sock.bind(("0.0.0.0", 0))
         return True
 
     def receive_data(self):

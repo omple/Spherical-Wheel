@@ -46,17 +46,13 @@ bool WiFiToPC::receiveData(float& velocity, float& velocityAngle, bool& zeroRequ
     // directly off the incoming packet size.
     const int kMaxPacketLen = 64;
 
-    while (true) {
-        int packetSize = udp.parsePacket();
-        if (!packetSize) {
-            break;
-        }
-
+    while (udp.parsePacket() > 0) {
         clientIP = udp.remoteIP();
         clientPort = udp.remotePort();
         hasClient = true;
 
         char incomingPacket[kMaxPacketLen + 1];
+        int packetSize = udp.available();
         int readLen = (packetSize < kMaxPacketLen) ? packetSize : kMaxPacketLen;
         int len = udp.read(incomingPacket, readLen);
         if (len <= 0) {
@@ -67,16 +63,22 @@ bool WiFiToPC::receiveData(float& velocity, float& velocityAngle, bool& zeroRequ
         String dataStr(incomingPacket);
         dataStr.trim();
 
-        if (dataStr == "ZERO") {
+        if (dataStr.equalsIgnoreCase("ZERO")) {
             zeroRequested = true;
+            receivedCommand = true;
             continue;
         }
 
         int commaIndex = dataStr.indexOf(',');
-        if (commaIndex > 0) {
-            velocity = dataStr.substring(0, commaIndex).toFloat();
-            velocityAngle = dataStr.substring(commaIndex + 1).toFloat();
-            receivedCommand = true;
+        if (commaIndex > 0 && commaIndex < dataStr.length() - 1) {
+            float candidateVelocity = dataStr.substring(0, commaIndex).toFloat();
+            float candidateAngle = dataStr.substring(commaIndex + 1).toFloat();
+
+            if (!isnan(candidateVelocity) && !isnan(candidateAngle)) {
+                velocity = candidateVelocity;
+                velocityAngle = candidateAngle;
+                receivedCommand = true;
+            }
         }
     }
 

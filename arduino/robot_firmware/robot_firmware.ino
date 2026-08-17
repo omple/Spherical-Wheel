@@ -29,7 +29,7 @@ float targetVelocity = 0.0f;
 float targetAngle = 0.0f;
 bool zeroRequested = false;
 int updateCounter = 0;
-const unsigned long updateIntervalMs = 10;
+const unsigned long updateIntervalMs = 20;  // ~50 Hz control loop on the UNO R4 WiFi
 unsigned long nextUpdateMs = 0;
 
 float normalizeToPercent(float value, float maxAbsValue) {
