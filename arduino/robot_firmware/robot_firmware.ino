@@ -3,10 +3,12 @@
 #include "src/local_lib/DynamixelRS485.h"
 #include "src/local_lib/WiFiToPC.h"
 #include "src/local_lib/HolyBroOpticalFlow.h"
+#include "ArduinoLEDBoard.h"
 #include "WheelKinematics.h"
 #include "config.h"
-#include "M5StickControls.h"
 #include <HardwareSerial.h>
+#include <SoftwareSerial.h>
+#include <cmath>
 
 // Dynamixel motor setup
 DynamixelRS485 dxlBus(DXL_SERIAL, DYNAMIXEL_RX_PIN, DYNAMIXEL_TX_PIN, DYNAMIXEL_BAUD_RATE, DYNAMIXEL_PROTOCOL_VERSION);
@@ -14,27 +16,40 @@ DynamixelMotor motor1(dxlBus, 1, MAX_RPM);
 DynamixelMotor motor2(dxlBus, 2, MAX_RPM);
 DynamixelMotor motor3(dxlBus, 3, MAX_RPM);
 
+SoftwareSerial flowSerial(FLOW_SENSOR_RX, FLOW_SENSOR_TX);
+
 // Global objects
 WheelKinematics wheelKinematics(WHEEL_RADIUS, MAX_RPM, motor1, motor2, motor3);
-WiFiToPC wifiToPC(WIFI_SSID, WIFI_PASSWORD, UDP_IN_PORT, UDP_OUT_PORT);M5StickControls m5Controls(25,200);
+WiFiToPC wifiToPC(WIFI_SSID, WIFI_PASSWORD, UDP_IN_PORT, UDP_OUT_PORT);
+ArduinoLEDBoard ledBoard;
 
 HolyBroOpticalFlow opticalFlow(FLOW_SERIAL);
 
 float targetVelocity = 0.0f;
 float targetAngle = 0.0f;
 bool zeroRequested = false;
-const unsigned long updateIntervalMs = 20;
+int updateCounter = 0;
+const unsigned long updateIntervalMs = 10;
 unsigned long nextUpdateMs = 0;
+
+float normalizeToPercent(float value, float maxAbsValue) {
+  if (maxAbsValue <= 0.0f) {
+    return 0.0f;
+  }
+
+  float percent = fabs(value) / maxAbsValue * 100.0f;
+  if (percent > 100.0f) {
+    percent = 100.0f;
+  }
+
+  return percent;
+}
 
 void setup() {
   // Put your setup code here, to run once.
-  m5Controls.init();
-
-  opticalFlow.begin(FLOW_BAUD_RATE, FLOW_SENSOR_RX, FLOW_SENSOR_TX);
-
-  m5Controls.clearScreen();
-  m5Controls.printScreen("Initializing...");
-  delay(1000);
+  flowSerial.begin(FLOW_BAUD_RATE);
+  opticalFlow.begin();
+  ledBoard.begin();
   
   //bluetooth.begin(BLUETOOTH_DEVICE_NAME);
   dxlBus.begin();
@@ -47,10 +62,6 @@ void setup() {
 
   delay(1000);
 
-  m5Controls.clearScreen();
-  m5Controls.printScreen("Setup Complete");
-  delay(2000);
-  m5Controls.clearScreen();
   wifiToPC.begin();
   Serial.begin(9600);
   nextUpdateMs = millis() + updateIntervalMs;
@@ -77,6 +88,34 @@ void loop() {
       wheelKinematics.setRobotVelocity(targetVelocity, targetAngle);
     }
 
+    float wheelOneSpeed = 0.0f;
+    float wheelTwoSpeed = 0.0f;
+    float wheelThreeSpeed = 0.0f;
+    wheelKinematics.getWheelSpeeds(wheelOneSpeed, wheelTwoSpeed, wheelThreeSpeed);
+
+    float sensorVelocityX = opticalFlow.getVelocityX();
+    float sensorVelocityY = opticalFlow.getVelocityY();
+    
+    
+    
+    if(updateCounter >= 0){
+
+      uint8_t columns[6];
+      columns[0] = static_cast<uint8_t>(normalizeToPercent(wheelOneSpeed, MAX_RPM) + 0.5f);
+      columns[1] = static_cast<uint8_t>(normalizeToPercent(wheelTwoSpeed, MAX_RPM) + 0.5f);
+      columns[2] = static_cast<uint8_t>(normalizeToPercent(wheelThreeSpeed, MAX_RPM) + 0.5f);
+      columns[3] = static_cast<uint8_t>(normalizeToPercent(sensorVelocityX, 500.0f) + 0.5f);
+      columns[4] = static_cast<uint8_t>(normalizeToPercent(sensorVelocityY, 500.0f) + 0.5f);
+      columns[5] = ((now / 250UL) % 2 == 0) ? 100 : 0;
+
+      ledBoard.setColumnsPercent(columns, 6);
+      updateCounter = 0;
+
+      Serial.println(targetVelocity);
+    }else{
+      updateCounter++;
+    }
+
     nextUpdateMs += updateIntervalMs;
     if ((long)(now - nextUpdateMs) >= 0) {
       // The loop ran too long, so skip missed ticks and resync to the next slot.
@@ -87,20 +126,6 @@ void loop() {
   now = millis();
   if ((long)(nextUpdateMs - now) > 0) {
     delay(nextUpdateMs - now);
-  }
-
-  if(m5Controls.screenLoopCounter()){
-    float wheelOneSpeed, wheelTwoSpeed, wheelThreeSpeed;
-    wheelKinematics.getWheelSpeeds(wheelOneSpeed, wheelTwoSpeed, wheelThreeSpeed);
-
-    m5Controls.clearScreen();
-    if (opticalFlow.isZeroing()) {
-      m5Controls.printScreen("Zeroing...\nMeasuring drift for 3 sec");
-    } else {
-      m5Controls.printScreen("X: " + String(opticalFlow.getDistanceX()) + "\nY: " + String(opticalFlow.getDistanceY()) + "\nTime: " + String(millis()));
-    }
-    m5Controls.printScreen("\nMotor 1: " + String(wheelOneSpeed) + "\nMotor 2: " + String(wheelTwoSpeed) + "\nMotor 3: " + String(wheelThreeSpeed));
-
   }
   
 }

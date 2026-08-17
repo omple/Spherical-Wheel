@@ -10,7 +10,7 @@ except ImportError:
 def robot_loop(curr_state):
     host_time_base_ms = None
     esp_time_base_ms = None
-    target_period_seconds = 1.0 / 50.0
+    target_period_seconds = 1/ 100
     next_tick_time = time.perf_counter()
     try:
         while True:
@@ -50,7 +50,7 @@ def robot_loop(curr_state):
                     angle = atan2(left_stick_y, left_stick_x)
 
                     if curr_state.robot_is_real:
-                        curr_state.wifi_esp32.send_data(velocity, angle)
+                        curr_state.wifi_esp32.send_data(round(velocity,4), round(angle,6))
                 # read data from sensor
                 if curr_state.robot_is_real:
                     x_ode, y_ode, time_stamp = curr_state.wifi_esp32.receive_data()

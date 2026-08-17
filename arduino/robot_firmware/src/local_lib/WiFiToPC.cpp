@@ -1,21 +1,32 @@
 #include <Arduino.h>
-#include <WiFi.h>
-#include <WiFiUdp.h>
+#include <WiFiS3.h>      // Replaces <WiFi.h> + <WiFiUdp.h> used on the M5StickCPlus (ESP32).
 #include "WiFiToPC.h"
 
 /// @brief Constructor for WiFiToPC class
-/// @param ssid 
-/// @param password 
-/// @param in_port 
-/// @param out_port 
-WiFiToPC::WiFiToPC(String ssid, String password, unsigned int in_port, unsigned int out_port) : ssid(ssid), password(password), inPort(in_port), outPort(out_port) {
+/// @param ssid
+/// @param password
+/// @param in_port
+/// @param out_port
+WiFiToPC::WiFiToPC(String ssid, String password, unsigned int in_port, unsigned int out_port)
+    : ssid(ssid), password(password), inPort(in_port), outPort(out_port) {
     // Constructor implementation
 }
 
 void WiFiToPC::begin() {
-    WiFi.mode(WIFI_AP);
-    WiFi.softAP(ssid, password);
-    WiFi.setSleep(false);
+    // On UNO R4 WiFi, WPA2 access points require a password of at least 8 characters.
+    // If a shorter/empty password is supplied, fall back to an open network instead
+    // of calling beginAP() with an invalid password (which can fail to start correctly).
+    int apStatus;
+    if (password.length() >= 8) {
+        apStatus = WiFi.beginAP(ssid.c_str(), password.c_str());
+    } else {
+        apStatus = WiFi.beginAP(ssid.c_str());
+    }
+
+    if (apStatus != WL_AP_LISTENING) {
+        Serial.println("WiFiToPC: failed to start access point");
+    }
+
     udp.begin(inPort);
     hasClient = false;
     clientPort = 0;
@@ -23,12 +34,17 @@ void WiFiToPC::begin() {
 }
 
 String WiFiToPC::getLocalIP() const {
-    return WiFi.softAPIP().toString();
+    return WiFi.localIP().toString();
 }
 
 bool WiFiToPC::receiveData(float& velocity, float& velocityAngle, bool& zeroRequested) {
     zeroRequested = false;
     bool receivedCommand = false;
+
+    // UNO R4 WiFi has only ~32KB of SRAM (vs ~520KB on the M5StickCPlus's ESP32),
+    // so a fixed, bounded buffer is used instead of a variable-length array sized
+    // directly off the incoming packet size.
+    const int kMaxPacketLen = 64;
 
     while (true) {
         int packetSize = udp.parsePacket();
@@ -40,8 +56,9 @@ bool WiFiToPC::receiveData(float& velocity, float& velocityAngle, bool& zeroRequ
         clientPort = udp.remotePort();
         hasClient = true;
 
-        char incomingPacket[packetSize + 1];
-        int len = udp.read(incomingPacket, packetSize);
+        char incomingPacket[kMaxPacketLen + 1];
+        int readLen = (packetSize < kMaxPacketLen) ? packetSize : kMaxPacketLen;
+        int len = udp.read(incomingPacket, readLen);
         if (len <= 0) {
             continue;
         }
@@ -82,4 +99,3 @@ void WiFiToPC::sendData(float x, float y, float time_stamp) {
     udp.endPacket();
     lastTelemetrySendMs = now;
 }
-

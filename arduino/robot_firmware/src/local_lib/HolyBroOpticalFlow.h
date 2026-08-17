@@ -2,13 +2,13 @@
 #define HOLYBROOPTICALFLOW_H
 
 #include <Arduino.h>
-#include <HardwareSerial.h>
+#include <Stream.h>
 
 class HolyBroOpticalFlow {
 public:
-  HolyBroOpticalFlow(HardwareSerial& serialPort);
+  HolyBroOpticalFlow(Stream& serialPort);
 
-  void begin(unsigned long baud, uint8_t rxPin, uint8_t txPin);
+  void begin();
   bool update();
 
   int16_t getDx() const;
@@ -23,7 +23,7 @@ public:
   float getVelocityY() const;
 
 private:
-  HardwareSerial& port;
+  Stream& port;
 
   const uint8_t HEADER = 0xFE;
   const uint8_t FOOTER = 0xAA;

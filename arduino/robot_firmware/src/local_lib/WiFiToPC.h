@@ -2,8 +2,7 @@
 #define WIFI_TO_PC_H
 
 #include <Arduino.h>
-#include <WiFi.h>
-#include <WiFiUdp.h>
+#include <WiFiS3.h>   // Replaces <WiFi.h> + <WiFiUdp.h> for UNO R4 WiFi (ESP32-S3-MINI module)
 
 class WiFiToPC {
     public:

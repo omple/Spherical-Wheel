@@ -6,9 +6,9 @@
 #define MAX_SPEED_MPS (2.0f * 3.14159f * WHEEL_RADIUS * (MAX_RPM / 60.0f)) // maximum speed in meters per second
 
 // Flow sensor configuration
-#define FLOW_SERIAL Serial1 // Use Serial1 for the optical flow sensor
-#define FLOW_SENSOR_RX 32 // GPIO pin for RX
-#define FLOW_SENSOR_TX 33 // GPIO pin for TX
+#define FLOW_SERIAL flowSerial // SoftwareSerial instance for the optical flow sensor
+#define FLOW_SENSOR_RX 2 // GPIO pin for SoftwareSerial RX
+#define FLOW_SENSOR_TX 3 // GPIO pin for SoftwareSerial TX
 #define FLOW_BAUD_RATE 19200 // Baud rate for optical flow sensor
 
 // Serial communication parameters
@@ -17,9 +17,9 @@
 // Dynamixel motor configuration
 #define DYNAMIXEL_BAUD_RATE 57600
 #define DYNAMIXEL_PROTOCOL_VERSION 2.0f
-#define DYNAMIXEL_RX_PIN 26 // GPIO pin for RX
-#define DYNAMIXEL_TX_PIN 0 // GPIO pin for TX 
-#define DXL_SERIAL Serial2
+#define DYNAMIXEL_RX_PIN 0 // GPIO pin for RX
+#define DYNAMIXEL_TX_PIN 1 // GPIO pin for TX 
+#define DXL_SERIAL Serial1
 
 // Bluetooth configuration
 #define BLUETOOTH_DEVICE_NAME "BT_Spherical_Wheel"

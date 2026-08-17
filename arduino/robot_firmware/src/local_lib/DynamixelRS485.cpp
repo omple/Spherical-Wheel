@@ -21,7 +21,11 @@ DynamixelRS485::DynamixelRS485(HardwareSerial& serialPort,
 
 /// @brief Initializes the DynamixelRS485 communication.
 void DynamixelRS485::begin() {
+#if defined(ARDUINO_ARCH_RENESAS)
+    serial.begin(baud, SERIAL_8N1);
+#else
     serial.begin(baud, SERIAL_8N1, rx, tx);
+#endif
     dxl.begin(baud);
     dxl.setPortProtocolVersion(protocol);
 }

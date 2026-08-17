@@ -1,11 +1,9 @@
 #include "HolyBroOpticalFlow.h"
 #include <Arduino.h>
-#include <HardwareSerial.h>
 
-HolyBroOpticalFlow::HolyBroOpticalFlow(HardwareSerial& serialPort) : port(serialPort) {}
+HolyBroOpticalFlow::HolyBroOpticalFlow(Stream& serialPort) : port(serialPort) {}
 
-void HolyBroOpticalFlow::begin(unsigned long baud, uint8_t rxPin, uint8_t txPin) {
-      port.begin(baud, SERIAL_8N1, rxPin, txPin);
+void HolyBroOpticalFlow::begin() {
       lastUpdateTime = millis() / 1000.0f; // Initialize lastUpdateTime to the current time in seconds
     }
 
@@ -75,8 +73,8 @@ void HolyBroOpticalFlow::begin(unsigned long baud, uint8_t rxPin, uint8_t txPin)
           
           float deltaTime = currentTime - lastUpdateTime;
           if (deltaTime > 0) {
-            velocityX = correctedDx / deltaTime;
-            velocityY = correctedDy / deltaTime;
+            velocityX = correctedDx;
+            velocityY = correctedDy;
           } else {
             velocityX = 0.0f;
             velocityY = 0.0f;

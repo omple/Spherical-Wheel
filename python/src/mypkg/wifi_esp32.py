@@ -12,7 +12,7 @@ class WifiUDP:
         self.esp32_ip = "192.168.4.1"   # ESP32 remote IP
         self._latest_command = (0.0, 0.0)
         self._last_command_send_time = 0.0
-        self._command_send_interval = 0.02
+        self._command_send_interval = 0.03
 
     def connect(self):
         self.rx_sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
