@@ -29,7 +29,6 @@ void WiFiToPC::begin() {
 
     udp.begin(inPort);
     hasClient = false;
-    clientPort = 0;
     lastTelemetrySendMs = 0;
 }
 
@@ -48,7 +47,6 @@ bool WiFiToPC::receiveData(float& velocity, float& velocityAngle, bool& zeroRequ
 
     while (udp.parsePacket() > 0) {
         clientIP = udp.remoteIP();
-        clientPort = udp.remotePort();
         hasClient = true;
 
         char incomingPacket[kMaxPacketLen + 1];
@@ -96,7 +94,10 @@ void WiFiToPC::sendData(float x, float y, float time_stamp) {
     }
 
     String dataStr = String(x) + "," + String(y) + "," + String(time_stamp);
-    udp.beginPacket(clientIP, clientPort);
+    // Commands can originate from an ephemeral socket on the PC.  Telemetry must
+    // still go to the configured PC receive port; replying to clientPort sends it
+    // to the command socket, while the Python receiver listens on outPort.
+    udp.beginPacket(clientIP, outPort);
     udp.write((const uint8_t*)dataStr.c_str(), dataStr.length());
     udp.endPacket();
     lastTelemetrySendMs = now;

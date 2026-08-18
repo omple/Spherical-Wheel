@@ -17,9 +17,8 @@ class WiFiToPC {
         String ssid;
         String password;
         const unsigned int inPort; // Local port to listen on
-        const unsigned int outPort; // Local port to send from
+        const unsigned int outPort; // Destination port where the PC receives telemetry
         IPAddress clientIP;
-        uint16_t clientPort = 0;
         bool hasClient = false;
         unsigned long lastTelemetrySendMs = 0;
         const unsigned long telemetrySendIntervalMs = 20;

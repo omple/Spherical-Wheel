@@ -49,16 +49,19 @@ class Controller:
                 print("Raw Data:", data)
         print("No data received.")
 
+        #Z totally 64 values will be given by the controller, but we only need the joystick
+        #Z the joystick values would be 2 (x), 3(y)
 
     def get_left_stick(self):
         if self.connected:
             data_x = self.read(2)
             data_y = self.read(3)
-            if data_x and data_y:
+            if data_x and data_y:   #Z convert byte to numbers 
                 xPos = int.from_bytes(data_x, byteorder='little', signed=False)
                 yPos = int.from_bytes(data_y, byteorder='little', signed=False)
             #print(f"Raw Left Stick Data: x={xPos}, y={yPos}")
 
+#Z mapping the values to smaller limits from -1 to 1. 
                 xPos = self.map_val(1.0 * xPos, 1, 66000 , -1.0, 1.0)
                 yPos = self.map_val(1.0 * yPos, 16800000, 19000, -1.0, 1.0)
                 return xPos, yPos

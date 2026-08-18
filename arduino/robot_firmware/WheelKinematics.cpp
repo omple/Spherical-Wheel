@@ -67,6 +67,8 @@ void WheelKinematics::setRobotVelocity(float linearVelocity, float velocityAngle
         M1 = linearVelocity * sin(velocityAngle) - linearVelocity * cos(velocityAngle) * tan(-1*PI/6);
         M2 = linearVelocity * cos(velocityAngle) / cos(-1*PI/6);
       }
+
+      //#Z- if it was in center put all motor to zero.
     }else{
         pastState = 0;
         motor1.stop();
@@ -77,6 +79,8 @@ void WheelKinematics::setRobotVelocity(float linearVelocity, float velocityAngle
         motor3.setTorque(false);
         return;
     }
+
+    // #Z - just checking the calculated speed does not exceed the max posssible rpm of dynamixel
 
     this->wheelOneSpeed = fabs(bindWheelSpeedsToVelocity(M1 * MAX_RPM * 0.8, MAX_RPM));
     this->wheelTwoSpeed = fabs(bindWheelSpeedsToVelocity(M2 * MAX_RPM * 0.8, MAX_RPM));

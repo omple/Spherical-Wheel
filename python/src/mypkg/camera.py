@@ -6,6 +6,7 @@ import cv2
 import numpy as np
 import toml
 
+ #Z - adding the npz file to proccess the data (path)
 class Camera:
     @staticmethod
     def load_calibration(path):
@@ -22,6 +23,7 @@ class Camera:
             dist = np.zeros((5,))
 
         return mtx, dist
+
 
     @staticmethod
     def resolve_calibration_path(calibration_path=None):
@@ -47,24 +49,27 @@ class Camera:
             f"Could not locate calibration file. Tried: {', '.join(str(path) for path in candidates)}"
         )
 
+ #Z - finding the arqtag
+
     def __init__(self, calibration_path=None, camera_index=None, tag_id=None, marker_cm=None):
         # dictionary selection, adjust as needed
         self.aruco_dict = cv2.aruco.getPredefinedDictionary(cv2.aruco.DICT_5X5_250)
-        self.parameters = cv2.aruco.DetectorParameters()
+        self.parameters = cv2.aruco.DetectorParameters()   #Z-detect the arqtags (referring to library)
 
         # create the detector object once
-        self.detector = cv2.aruco.ArucoDetector(self.aruco_dict, self.parameters)
+        self.detector = cv2.aruco.ArucoDetector(self.aruco_dict, self.parameters)  #Z-proccess the arqtags (referring to library)
 
+#Z- informing the constant (path, index, ..) >> 
         # resolve values: constructor args > config > hardcoded defaults
-        self.calibration_path = str(calibration_path)
-        self.camera_index = int(camera_index if camera_index is not None else 1)
-        self.selected_tag_id = int(tag_id if tag_id is not None else 20)    
-        marker_cm_val = float(marker_cm if marker_cm is not None else 5.0)
+        self.calibration_path = str(calibration_path)  #Z the path of the calibration.npz file
+        self.camera_index = int(camera_index if camera_index is not None else 1)  #Z the index of the camera (Ex: 0,1,2,3)
+        self.selected_tag_id = int(tag_id if tag_id is not None else 20)  #Z mentioned in Config and select randomly  (Ref:https://chev.me/arucogen/)
+        marker_cm_val = float(marker_cm if marker_cm is not None else 5.0)   #Z size of the marker (Ref:https://chev.me/arucogen/)
         self.marker_length_m = marker_cm_val / 100.0
 
         try:
-            calib_path = self.resolve_calibration_path(calibration_path)
-            self.camera_matrix, self.dist_coeffs = self.load_calibration(calib_path)
+            calib_path = self.resolve_calibration_path(calibration_path)   #Z refer to the path
+            self.camera_matrix, self.dist_coeffs = self.load_calibration(calib_path)   #Z it will load the matrix 
         except Exception as e:
             print('Failed to load calibration:', e)
             sys.exit(1)
@@ -115,32 +120,32 @@ class Camera:
         # To closely mimic old behavior you can return arrays:
         return np.array(rvecs), np.array(tvecs), np.array(obj_points)        
 
-    def start_camera(self):
+    def start_camera(self):    #Z start the camera and start recording video 
         self.cap = cv2.VideoCapture(self.camera_index, cv2.CAP_DSHOW)
         if not self.cap.isOpened():
             print('Failed to open camera')
             sys.exit(1)
 
-        self.cap.set(cv2.CAP_PROP_FOURCC, cv2.VideoWriter_fourcc('M', 'J', 'P', 'G'))
-        self.cap.set(cv2.CAP_PROP_FRAME_WIDTH, 640)
+        self.cap.set(cv2.CAP_PROP_FOURCC, cv2.VideoWriter_fourcc('M', 'J', 'P', 'G'))   #Z setting of the saved file
+        self.cap.set(cv2.CAP_PROP_FRAME_WIDTH, 640)   #Z size of the height and width of the saved video file
         self.cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 480)
 
         return self.cap
 
-    def read_frame(self, cap):
+    def read_frame(self, cap):   #Z read each photo frame of the video 
         ret, frame = cap.read()
         if not ret:
             print('Failed to read frame from camera')
             return None
         return frame
 
-    def process_frame(self, frame):
+    def process_frame(self, frame):   #Z start proccesing each frame 
         gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
         corners, ids, _ = self.detector.detectMarkers(gray)
 
         detection = None
 
-        if ids is not None:
+        if ids is not None:  #Z get info of the 4 corners of the arqtrag to introduce the trasnition vector (Camera to Arqtag), we have the camera and trasition vector >> we can find out about the position of each corner of the arqtag
             rvecs, tvecs, _ = self.estimate_pose_single_markers(
                 corners,
                 self.marker_length_m,
@@ -162,15 +167,17 @@ class Camera:
                 t = tvecs[i].reshape(3)
                 z_m = float(t[2])
 
-                # Pixel offset of tag center from optical center
+                # Pixel offset of tag center from optical center   #Z center of the arqtag 
                 du = float(u - self.cx)
                 dv = float(v - self.cy)
 
                 # Parallel-plane assumption:
                 # convert image displacement into real-world displacement at depth z_m
+                #Z conversion from pixel to mm 
                 x_m = (du * z_m) / self.fx
                 y_m = (dv * z_m) / self.fy
 
+#Z compile all of the data into one dictionary to use them 
                 detection = {
                     'marker_id': int(marker_id),
                     'center_px': (float(u), float(v)),
@@ -190,11 +197,11 @@ class Camera:
                     'translation_m': tuple(float(value) for value in t),
                 }
 
-                break
+                break  
 
         return detection
 
-    def quit_camera(self, cap=None):
+    def quit_camera(self, cap=None):   #Z quit camera 
         camera = cap if cap is not None else self.cap
         if camera is not None:
             camera.release()

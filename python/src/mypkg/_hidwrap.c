@@ -1,3 +1,5 @@
+// #Z - reading the joystick, bottons, sensors values (human interface device wrapper)
+
 #include <Python.h>
 #include "hidapi.h"
 
